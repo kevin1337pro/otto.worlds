@@ -8,13 +8,14 @@ import type { LightScene } from './atrium-lighting';
 import { storeCamera } from './store-shading';
 import { polishedFloor, pixelDimensions } from './store-optics';
 import { buildStore } from './store-scene';
-import { doorOpening } from './atelier-walk';
+import { dealerGate, doorOpening, thresholdZ } from './atelier-walk';
+import { rexCamera } from './rex-camera';
 import { walkable, routeBetween, zoneAt, views, doorView, liftView, type Point, type StoreZone } from './store-walk';
 import type { ProductAnchor } from './scene';
 import { byId } from '../data/store';
 import './otto-viewer-hotspots.css';
 
-type View = 'walk' | 'orbit';
+type View = 'walk' | 'orbit' | 'rex';
 type Direction = 'forward' | 'backward' | 'left' | 'right';
 interface StoreOptions {
   onSelect:(id:string)=>void;
@@ -22,6 +23,7 @@ interface StoreOptions {
   entrance?:'lift'|'gate';
   onPosition:(x:number,z:number,yaw:number,zone:StoreZone)=>void;
   onGuide:(destination:StoreZone|'floor'|undefined,metres:number)=>void;
+  onRex?:(x:number,z:number,visible:boolean)=>void;
   onReady?:()=>void;
 }
 
@@ -121,6 +123,8 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     buildStore(), new HDRLoader().loadAsync('/lighting/royal_esplanade_1k.hdr').catch(()=>null)
   ]);
   const group = room.group;
+  const rex=room.rex;
+  const follow=rexCamera(room.collisions);
   if (!container.isConnected||!container.closest('dialog')?.open) {
     hdr?.dispose();room.dispose();disposeScene(group);
     return;
@@ -202,6 +206,16 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   const dialog = container.closest('dialog');
   let width = 1, height = 1;
   let mode: View = 'walk';
+  let rexFrame: ReturnType<typeof setTimeout> | undefined;
+  let previousRexTime=0;
+  let paused=false, exhibit=!reducedMotion.matches;
+  function showRex(active:boolean){
+    exhibit=active;
+    requestFrame();
+  }
+  function pauseRex(value:boolean){
+    paused=value;previousRexTime=0;requestFrame();
+  }
   let disposed = false, firstFrame = true;
   let frame = 0, previousTime = 0, lastVisibilityCheck = -Infinity;
   let lightScene:LightScene='candle';
@@ -324,18 +338,40 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
 
   function draw(time: number) {
     frame = 0;
+    if(!firstFrame && document.querySelector('dialog[open]:not(#tour)')){
+      // Do not run two full-resolution WebGL scenes behind the product sheet.
+      previousRexTime=0;
+      if(!rexFrame)rexFrame=setTimeout(()=>{rexFrame=undefined;requestFrame();},160);
+      return;
+    }
     const dt = Math.max(.001,Math.min((time - previousTime) / 1000, .08));
     const beforeX=camera.position.x, beforeZ=camera.position.z;
     previousTime = time;
-    if(mode==='walk') {
-      const {x,z}=camera.position;
-      const a=doorOpening(opening,x,z,dt),b=doorOpening(dealerOpening,x,z,dt,true);
-      if(a!==opening||b!==dealerOpening) {
-        opening=a;dealerOpening=b;
-        room.door.setOpening(a);room.dealerDoor.setOpening(b);requestFrame();
+    const rexActive=rex && (exhibit || mode==='rex');
+    if(rex){
+      const seconds=previousRexTime?Math.min(.4,(time-previousRexTime)/1000):0;
+      previousRexTime=time;
+      if(rexActive && !paused)rex.update(seconds);
+      const {center,look}=rex.state;
+      if(mode==='rex')follow.update(camera,center,look,dt);
+      // Avoid looking through the rib cage while freely walking across its path.
+      const distance=camera.position.distanceToSquared(center)-camera.position.y**2;
+      rex.group.visible=!!rexActive && (mode==='rex'||
+        (distance>.94**2 && camera.position.distanceToSquared(rex.state.snout)>1.38**2));
+      options.onRex?.(center.x,center.z,!!rexActive);
+      if(rexActive && !paused){
+        if(mode==='rex' || distance<13**2)requestFrame();
+        else if(!rexFrame)rexFrame=setTimeout(()=>{rexFrame=undefined;requestFrame();},240);
       }
-      if(destination)advance(dt);
     }
+    const {x,z}=camera.position;
+    const a=rexActive && rex.state.coffee?doorOpening(opening,0,thresholdZ,dt):doorOpening(opening,x,z,dt);
+    const b=rexActive && rex.state.dealer?doorOpening(dealerOpening,dealerGate.x,dealerGate.z,dt,true):doorOpening(dealerOpening,x,z,dt,true);
+    if(a!==opening||b!==dealerOpening) {
+      opening=a;dealerOpening=b;
+      room.door.setOpening(a);room.dealerDoor.setOpening(b);requestFrame();
+    }
+    if(mode==='walk' && destination)advance(dt);
     const front = Number(keys.has('w') || keys.has('arrowup') || pad==='forward') - Number(keys.has('s') || keys.has('arrowdown') || pad==='backward');
     const side = Number(keys.has('d') || keys.has('arrowright') || pad==='right') - Number(keys.has('a') || keys.has('arrowleft') || pad==='left');
     if(mode==='walk'){
@@ -353,7 +389,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
       const lift=travelled>0 && !reducedMotion.matches ? .012*Math.sin(stride*8.15) : 0;
       camera.position.y+=(eyeHeight+lift-camera.position.y)*(1-Math.exp(-14*dt));
       if(travelled===0 && Math.abs(eyeHeight-camera.position.y)>.0005)requestFrame();
-    }else if(keys.size){
+    }else if(mode==='orbit' && keys.size){
       angles.setFromVector3(vector.subVectors(camera.position, orbit.target));
       angles.theta += side * dt * .8;
       angles.phi -= front * dt * .65;
@@ -362,8 +398,8 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     }
     if (mode === 'orbit') orbit.update();
     camera.updateMatrixWorld();
-    if(mode==='walk'){
-      const {x,z}=camera.position;
+    if(mode!=='orbit'){
+      const {x,z}=mode==='rex' && rex?rex.state.center:camera.position;
       current=zoneAt(x,z);
       options.onPosition(x,z,camera.rotation.y,current);
     }
@@ -376,7 +412,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
       // Recheck occlusion once the camera settles, without a perpetual render loop.
       settling = setTimeout(() => { settling = undefined; lastVisibilityCheck = -Infinity; requestFrame(); }, 155);
     }
-    projectMarkers(check);
+    if(mode!=='rex')projectMarkers(check);
     if(lightScene==='candle'){
       room.updateCandles(reducedMotion.matches?0:time/1000);
       // The stationary camera needs just enough updates to let the wicks breathe.
@@ -425,7 +461,10 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   function reset(){
     if(disposed)return;
     clearMotion();cancelRoute();
-    if(mode==='walk'){
+    // Start the animal in the atrium instead of across the coffee bar sightline.
+    rex?.reset(mode==='rex'?options.start:'atrium');previousRexTime=0;
+    if(mode==='rex')follow.reset();
+    else if(mode==='walk'){
       current=options.start;
       setPose(options.entrance==='lift'?liftView:options.entrance==='gate'?doorView:views[current]);
     }else overview();
@@ -439,16 +478,18 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     canvas.focus({preventScroll:true});
   }
   function setView(view:View){
-    if(mode===view||disposed)return;
+    if(mode===view||disposed||(!rex&&view==='rex'))return;
+    if(mode==='walk')savedPose={pos:camera.position.clone(),rot:camera.rotation.clone()};
     clearMotion();cancelRoute();
     mode=view;orbit.enabled=mode==='orbit';
-    if(orbit.enabled){
-      savedPose={pos:camera.position.clone(),rot:camera.rotation.clone()};
-      overview();
-    }else if(savedPose){
+    if(orbit.enabled)overview();
+    else if(mode==='rex')follow.reset();
+    else if(savedPose){
       camera.position.copy(savedPose.pos);camera.rotation.copy(savedPose.rot);
     }
-    canvas.setAttribute('aria-label',orbit.enabled?'Übersicht. Durch Ziehen drehen, mit zwei Fingern zoomen.':'OTTO World. Ziehen zum Umsehen. Boden antippen oder mit WASD gehen.');
+    layer.hidden=mode==='rex'||!!dialog?.classList.contains('clean');
+    canvas.setAttribute('aria-label',mode==='rex'?'T-Rex folgen. Ziehen zum Ändern der Perspektive.':
+      orbit.enabled?'Übersicht. Durch Ziehen drehen, mit zwei Fingern zoomen.':'OTTO World. Ziehen zum Umsehen. Boden antippen oder mit WASD gehen.');
     lastVisibilityCheck=-Infinity;requestFrame();
   }
 
@@ -523,13 +564,14 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     if (pointers.size > 1) { multipleTouches = true; return; }
     canvas.focus({ preventScroll: true });
     gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, distance: 0 };
-    if (mode === 'walk') canvas.setPointerCapture(e.pointerId);
+    if (mode !== 'orbit') canvas.setPointerCapture(e.pointerId);
   }, { signal });
   canvas.addEventListener('pointermove', e => {
     if (gesture?.id !== e.pointerId) return;
     const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
     gesture.distance += Math.hypot(dx, dy);
     gesture.x = e.clientX; gesture.y = e.clientY;
+    if(mode==='rex' && !multipleTouches){follow.drag(dx,dy);requestFrame();return;}
     if (mode !== 'walk' || multipleTouches) return;
     camera.rotation.y -= dx * .0035;
     camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x - dy * .0035, -1.2, 1.13);
@@ -540,7 +582,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     const tap = !multipleTouches && gesture?.id === e.pointerId && gesture.distance < 6;
     if (gesture?.id === e.pointerId) gesture = null;
     if (pointers.size === 0) multipleTouches = false;
-    if (tap) selectAt(e.clientX, e.clientY);
+    if (tap && mode!=='rex') selectAt(e.clientX, e.clientY);
   }, { signal });
   canvas.addEventListener('pointercancel', clearMotion, { signal });
   canvas.addEventListener('blur', clearMotion, { signal });
@@ -552,8 +594,12 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     e.preventDefault(); cancelRoute(); keys.add(e.key.toLowerCase()); requestFrame();
   }, { signal });
   window.addEventListener('keyup', e => { if(keys.delete(e.key.toLowerCase()))requestFrame(); }, { signal });
-  reducedMotion.addEventListener('change',requestFrame,{signal});
+  reducedMotion.addEventListener('change',()=>{
+    if(reducedMotion.matches)showRex(false);
+    requestFrame();
+  },{signal});
   document.addEventListener('visibilitychange', () => {
+    previousRexTime=0;
     if (document.hidden) clearMotion(); else requestFrame();
   }, { signal });
 
@@ -607,13 +653,14 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   resize();
 
   return {
+    hasRex:!!rex,showRex,pauseRex,get rexVisible(){return exhibit;},
     setUltra, saveFrame, supported, get ultra(){return ultra;},
     reset, setView, move, stopMove, focusProduct, setLight, walkTo, visit, cancelRoute,
-    toggleMarkers(show:boolean){layer.hidden=!show;},
+    toggleMarkers(show:boolean){layer.hidden=!show||mode==='rex';},
     dispose() {
       if (disposed) return;
       disposed = true;
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(frame);clearTimeout(rexFrame);
       clearTimeout(candleFrame);
       clearTimeout(settling);
       events.abort();

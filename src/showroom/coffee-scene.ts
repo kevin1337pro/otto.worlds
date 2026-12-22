@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { coffeeMachines, coffeeMachinePositions } from '../data/coffee-machines';
+import { coffeeMachineModel } from './coffee-machine-models';
 import { buildAccessory, isAccessory } from './accessory-models';
 import { contactFloor, counterOlive, honedStone } from './department-finishes';
 import { bakeParts } from './product-geometry';
@@ -270,7 +272,7 @@ export function buildCoffeeRoom(m: Materials, moka: THREE.Group): RoomScene {
   place('moka-express', 'Moka Express', -2.57, 1.095, -3.20, 1, .18);
   place('buono', 'V60 Buono', 2.09, 1.095, -3.41, 1.36, .31);
   place('chemex', 'CHEMEX Classic', -1.05, 1.01, -.45, 1.24, .35);
-  place('chambord', 'Chambord', .63, 1.01, -.52, 1.22, .32);
+  place('chambord', 'Chambord', .54, 1.01, -.52, 1.22, .32);
 
   // A second tasting counter runs along the window; its labels face the walking aisle.
   const brewX=-4.44, brewZ=.32;
@@ -280,16 +282,34 @@ export function buildCoffeeRoom(m: Materials, moka: THREE.Group): RoomScene {
   obstacle(brewX,brewZ,.81,2.5);
   place('aeropress','AeroPress Original',brewX,.94,.98,1.66,.14);
   place('v60-dripper','Hario V60',brewX,.94,-.19,1.90,.084);
-  place('encore-esp','Baratza Encore ESP',.12,1.095,-3.34,1.36,.27);
+  place('encore-esp','Baratza Encore ESP',-1.82,1.095,-3.34,1.36,.27);
   shopLabel(group,'AeroPress Original','Filterbar',-4.080,.78,.98,.62,Math.PI/2,'aeropress');
   shopLabel(group,'Hario V60','Filterbar',-4.080,.78,-.19,.62,Math.PI/2,'v60-dripper');
+  // Face the aisle, with one selectable model and one ticket per machine.
+  const base=1.151;
+  for(const product of coffeeMachines){
+    const x=coffeeMachinePositions[product.id],z=-3.43;
+    const machine=coffeeMachineModel(product.id);
+    if(!machine)continue;
+    padded(.51,.045,.58,.012,m.darkWood,x,1.1175,z);
+    padded(.488,.011,.558,.004,copper,x,1.1455,z);
+    machine.userData.productId=product.id;
+    machine.name=product.maker+' '+product.name;
+    const size=new THREE.Box3().setFromObject(machine);
+    const center=size.getCenter(new THREE.Vector3());
+    machine.position.set(x-center.x,base-size.min.y,z-center.z);
+    group.add(machine);
+    anchors.push({id:product.id,label:machine.name,object:machine,
+      position:new THREE.Vector3(x,base+(size.max.y-size.min.y)*.65,z)});
+    shopLabel(group,product.name,product.maker,x,.945,-3.044,.70,0,product.id);
+  }
   const backTickets = [
-    ['moka-express','Bialetti Moka Express',-2.57], ['encore-esp','Baratza Encore ESP',.12],
+    ['moka-express','Bialetti Moka Express',-2.57], ['encore-esp','Baratza Encore ESP',-1.82],
     ['buono','Hario V60 Buono',2.09],
   ] as const;
   for(const [id,name,x] of backTickets)shopLabel(group,name,'Brühstation',x,.945,-3.044,.63,0,id);
   shopLabel(group,'CHEMEX Classic','Verkostungsinsel',-1.05,.84,.026,.55,0,'chemex');
-  shopLabel(group,'Bodum Chambord','Verkostungsinsel',.63,.84,.026,.55,0,'chambord');
+  shopLabel(group,'Bodum Chambord','Verkostungsinsel',.54,.84,.026,.55,0,'chambord');
   // Built-in banquette and a little round bistro table at the right of the aisle.
   const nookX = 4.12, nookZ = -1.39;
   padded(.94, .35, 2.63, .07, m.walnut, nookX, .19, nookZ);

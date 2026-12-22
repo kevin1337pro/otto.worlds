@@ -6,7 +6,7 @@ import { testPrices, hasTestPrice, shippingCents } from '../data/checkout';
 
 const money = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 const shoppingKey = 'phinix.spatial.einkaufsliste.v1';
-export const photo = (p: StoreItem) => p.id.startsWith('kitchen-') ? '/catalog/otto-originals/'+p.id+'.jpg' : ottoOffers[p.id]?.image ?? '/catalog/' + p.id + '.webp';
+export const photo = (p: StoreItem) => 'ottoUrl' in p ? '/catalog/otto-originals/'+p.id+'.jpg' : ottoOffers[p.id]?.image ?? '/catalog/' + p.id + '.webp';
 
 export function offerLink(p: StoreItem, className: string) {
   const link=ottoLink(p);

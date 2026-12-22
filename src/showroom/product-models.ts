@@ -1,5 +1,6 @@
 import { buildAccessory, isAccessory } from './accessory-models';
 import { electronicsProducts } from '../data/electronics';
+import { coffeeMachineModel } from './coffee-machine-models';
 import { buildCoffeeProduct } from './coffee-scene';
 import { buildElectronicsProduct } from './electronics-scene';
 import type { Materials } from './materials';
@@ -46,6 +47,10 @@ export function loadAtelierModels() {
 
 /** One product source for shop displays, studio inspection and catalogue photography. */
 export async function loadProductModel(id: string, materials: Materials): Promise<Group> {
+  if (id.startsWith('coffee-')) {
+    const machine=coffeeMachineModel(id);
+    if(machine)return machine;
+  }
   if (id.startsWith('kitchen-')) {
     const {createKitchenProduct} = await import('./kitchen-products');
     return createKitchenProduct(id);

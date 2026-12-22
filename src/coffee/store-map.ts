@@ -44,10 +44,15 @@ export function mountStoreMap(host: HTMLElement, walk: (zone: StoreZone) => void
         <g class="sm-fixtures" aria-hidden="true">${fixtures}</g>
         <path class="sm-walls" d="${walls}" aria-hidden="true"/>
         <g class="sm-labels" aria-hidden="true">${rooms.map(r => `<text x="${r.text[0]}" y="${r.text[1]}">${r.label}</text>`).join('')}</g>
+        <g class="sm-rex" aria-hidden="true" visibility="hidden">
+          <circle r="1.34" fill="#704118" stroke="#fff" stroke-width=".28"/>
+          <path fill="#fff3cd" d="M-.72-.64 -.19-.24 0-.98 .2-.24 .72-.64 .29.49 0 .76 -.29.49Z"/>
+        </g>
         <g class="sm-player" aria-hidden="true" transform="translate(17 14.83)">
           <path class="sm-sight" d="M0 0 -2 -3.1Q0 -4.1 2 -3.1Z"/><circle r="1.05"/><circle r=".44"/>
         </g>
       </svg>
+      <label class="sm-exhibit" hidden><input type="checkbox" data-show-rex> T-Rex im Store anzeigen</label>
       <div class="sm-places" role="group" aria-label="Ziel wählen">${rooms.map(r => `<button type="button" data-zone="${r.zone}">${r.label}</button>`).join('')}</div>
     </div>`;
   const toggle = host.querySelector<HTMLButtonElement>('.sm-toggle')!;
@@ -107,5 +112,16 @@ export function mountStoreMap(host: HTMLElement, walk: (zone: StoreZone) => void
     }
   }
   update(17, 14.83, 0, 'atrium');
-  return { update };
+  const rexMarker=host.querySelector('.sm-rex')!;
+  const checkbox=host.querySelector<HTMLInputElement>('[data-show-rex]')!;
+  function rex(x:number,z:number,visible:boolean){
+    rexMarker.setAttribute('visibility',visible?'visible':'hidden');
+    if(visible)rexMarker.setAttribute('transform','translate('+x.toFixed(2)+' '+z.toFixed(2)+')');
+  }
+  function setupRex(available:boolean,active:boolean){
+    checkbox.parentElement!.hidden=!available;
+    checkbox.checked=active;
+    if(!available)rex(0,0,false);
+  }
+  return { update,rex,setupRex };
 }

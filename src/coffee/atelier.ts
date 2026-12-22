@@ -14,6 +14,8 @@ import type { LightScene } from '../showroom/atrium-lighting';
 import type { StoreZone as World } from '../showroom/store-walk';
 import { mountStoreMap } from './store-map';
 import './world.css';
+import './recommendations.css';
+import { recommendationsFor } from '../data/recommendations';
 
 const areas = {
   atrium: {title:'Atrium', symbol:'Store', heading:'OTTO World',
@@ -82,7 +84,7 @@ ${cartMarkup}
       </select>
     </label><button class="tour-list tour-cart" data-cart-open title="Warenkorb öffnen">${icon('ShoppingCart',18)}<span data-cart-count>0</span></button><button class="tour-list" data-list aria-label="Produkte">${icon('Layers',18)} <span>Produkte</span></button><button class="round" aria-label="Rundgang verlassen" data-exit>${closeIcon}</button></div></header>
   <div class="walk-pad" aria-label="Steuerung"><button data-step="forward" aria-label="Vorwärts">${icon('ArrowUp',17)}</button><div><button data-step="left" aria-label="Links">${icon('ArrowLeft',17)}</button><button data-step="backward" aria-label="Zurück">${icon('ArrowDown',17)}</button><button data-step="right" aria-label="Rechts">${icon('ArrowRight',17)}</button></div></div>
-  <div class="tour-bottom">    <p id="tour-hint" aria-live="polite"></p><div class="modes" aria-label="Ansicht"><button data-mode="walk" aria-pressed="true">${foot} Gehen</button><button data-mode="orbit" aria-pressed="false">${icon('Orbit',19)} Übersicht</button><button data-ultra aria-pressed="false" aria-label="4K Ultra" title="4K Ultra · auch beim Gehen in hoher Auflösung">4K</button><button class="reset" data-capture aria-label="4K-Foto speichern" title="Foto in 3840 × 2160 speichern">${icon('Camera',18)}</button><button class="reset" data-reset aria-label="Startansicht wiederherstellen">${icon('RotateCcw',18)}</button></div>
+  <div class="tour-bottom">    <p id="tour-hint" aria-live="polite"></p><button class="rex-pause" data-rex-pause hidden>T-Rex anhalten</button><div class="modes" aria-label="Ansicht"><button data-mode="walk" aria-pressed="true">${foot} Gehen</button><button data-mode="orbit" aria-pressed="false">${icon('Orbit',19)} Übersicht</button><button data-mode="rex" title="Dem T-Rex folgen" aria-pressed="false" hidden>T-Rex</button><button data-ultra aria-pressed="false" aria-label="4K Ultra" title="4K Ultra · auch beim Gehen in hoher Auflösung">4K</button><button class="reset" data-capture aria-label="4K-Foto speichern" title="Foto in 3840 × 2160 speichern">${icon('Camera',18)}</button><button class="reset" data-reset aria-label="Startansicht wiederherstellen">${icon('RotateCcw',18)}</button></div>
   </div><div class="stage-status" role="status"></div></div></dialog>
 <dialog id="pieces" aria-labelledby="pieces-title"><div class="sheet-head"><h2 id="pieces-title"></h2><button class="round" data-close aria-label="Produktliste schließen">${closeIcon}</button></div><div class="sheet-items"></div></dialog>
 <dialog id="room-switch" aria-labelledby="switch-title">
@@ -103,6 +105,16 @@ let viewer:StoreViewer, viewGeneration=0, detailGeneration=0;
 const guide=tour.querySelector<HTMLElement>('.guide')!;
 const mapHost=tour.querySelector<HTMLElement>('.store-map')!;
 const storeMap=mountStoreMap(mapHost,walkToZone);
+const pause=tour.querySelector<HTMLButtonElement>('[data-rex-pause]')!;
+const showExhibit=mapHost.querySelector<HTMLInputElement>('[data-show-rex]')!;
+showExhibit.addEventListener('change',()=>viewer?.showRex(showExhibit.checked));
+let rexPaused=false;
+function pauseExhibit(value:boolean){
+  rexPaused=value;
+  pause.textContent=value?'Weiterlaufen':'T-Rex anhalten';
+  viewer?.pauseRex(value);
+}
+pause.addEventListener('click',()=>pauseExhibit(!rexPaused));
 function walkToZone(place:World) {
   setMode('walk');
   viewer?.walkTo(place);
@@ -172,7 +184,11 @@ function walkingHint(){
 function entranceHint() {
   tour.querySelector('#tour-hint')!.textContent='Hier ist der Autohaus-Eingang. Geh geradeaus durch die automatische Glastür.';
 }
-function setMode(mode:'walk'|'orbit') {
+function setMode(mode:'walk'|'orbit'|'rex') {
+  if(mode==='rex' && !viewer?.hasRex)return;
+  if(mode!=='rex' && rexPaused)pauseExhibit(false);
+  tour.dataset.view=mode;
+  pause.hidden=mode!=='rex';
   viewer?.setView(mode);
   tour.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   tour.querySelector<HTMLElement>('.walk-pad')!.hidden=mode!=='walk';
@@ -211,11 +227,11 @@ function updateLightChoice(){
   return mode;
 }
 lightChoice.addEventListener('change',()=>viewer?.setLight(updateLightChoice()));
-async function startTour(start:World=landing, entranceOverride?:'lift'|'gate') {
+async function startTour(start:World=landing, entranceOverride?:'lift'|'gate'|'rex') {
   if(tour.open)releaseViewer();
   cleanView(false);
   const generation=++viewGeneration;
-  const entrance=entranceOverride;
+  const entrance=entranceOverride==='rex'?undefined:entranceOverride;
   if (start!==landing) showLanding(start);
   changeRoom.disabled=true;
   if(!tour.open)tour.showModal();
@@ -230,6 +246,11 @@ async function startTour(start:World=landing, entranceOverride?:'lift'|'gate') {
     if(generation!==viewGeneration||!tour.open)return;
     const controller=await createStoreViewer(stage,{start,entrance,onSelect:(id)=>{viewer?.cancelRoute(); showProductById(id);},
       onGuide:displayGuide,
+      onRex(x,z,visible){
+        if(tour.dataset.view==='rex')return;
+        storeMap.rex(x,z,visible);
+        if(showExhibit.checked!==visible)showExhibit.checked=visible;
+      },
       onReady(){
         if(generation!==viewGeneration || !tour.open)return;
         status.hidden=true;
@@ -245,7 +266,11 @@ async function startTour(start:World=landing, entranceOverride?:'lift'|'gate') {
     const ultra=tour.querySelector<HTMLButtonElement>('[data-ultra]')!;
     ultra.setAttribute('aria-pressed',String(controller.ultra));
     ultra.hidden=tour.querySelector<HTMLButtonElement>('[data-capture]')!.hidden=!controller.supported;
-    viewer=controller;setMode('walk');lights.hidden=false;
+    viewer=controller;
+    tour.querySelector<HTMLButtonElement>('[data-mode=rex]')!.hidden=!controller.hasRex;
+    storeMap.setupRex(controller.hasRex,controller.rexVisible);
+    pauseExhibit(false);
+    setMode(entranceOverride==='rex' && controller.hasRex?'rex':'walk');lights.hidden=false;
     if (entrance==='lift') tour.querySelector('#tour-hint')!.textContent='Vor dir steht die ENBERGS-Arbeitsbühne. Tippe auf das Plus für die drehbare Detailansicht.';
     else if (entrance==='gate') entranceHint();
   }catch(error){
@@ -270,13 +295,43 @@ async function locateInStore(id:string) {
     stage.querySelector('canvas')?.focus({preventScroll:true});
   }
 }
-async function showProduct(p:Item) {
+const viewed:Item[]=[];
+function suggestions(p:Item){
+  const {title,items}=recommendationsFor(p);
+  if(!items.length)return '';
+  return `<section class="alternatives" aria-labelledby="alternatives-title">
+    <h3 id="alternatives-title">${title}</h3>
+    <div class="alternatives-grid">${items.map(item=>`
+      <button type="button" class="alternative" data-related="${item.id}" title="${item.maker} ${item.name}">
+        <span class="alternative-picture"><img src="${photo(item)}" alt="" width="140" height="90"></span>
+        <span class="alternative-brand">${item.maker}</span>
+        <span class="alternative-model">${item.name}</span>
+        <strong>${hasTestPrice(item.id)?'<span class="sr-only">Testpreis </span>':''}${priceText(item)}</strong>
+      </button>`).join('')}</div>
+  </section>`;
+}
+async function showProduct(p:Item,back=false) {
   const generation=++detailGeneration;inspection?.dispose();inspection=undefined;
-  detail.innerHTML=`<button class="round detail-close" data-close aria-label="Produktansicht schließen">${closeIcon}</button>
-    <div class="specimen" style="background-image:url('${photo(p)}')"><div class="object-view"></div><span class="object-label">Produktillustration</span>
-      <button class="locate-item" data-locate="${p.id}">${icon('Box',17)} Im Store ansehen</button>${photo(p).includes('otto-originals/')?'<button data-photo hidden>Produktfoto</button>':''}</div>
-    <div class="spec-text"><p class="overline"><span></span>${p.maker} · ${p.kind}</p>
-    <h2 id="detail-name">${p.name}</h2><p class="detail-body">${p.description}</p>
+  const hasPhoto=photo(p).includes('otto-originals/');
+  if(!detail.open)viewed.length=0;
+  if(!back)viewed.push(p);
+  detail.innerHTML=`<header class="detail-tools">
+    ${viewed.length>1?`<button data-previous aria-label="Zurück zu ${viewed.at(-2)!.name}">${icon('ChevronLeft',18)}<span>Zurück</span></button>`:''}
+    <button data-locate="${p.id}">${icon('Box',17)} Im Store ansehen</button>
+    ${hasPhoto?'<button data-photo hidden>Produktfoto</button>':''}
+    <button class="round" data-close aria-label="Produktansicht schließen">${closeIcon}</button>
+    </header>
+    <div class="specimen" style="--photo:url('${photo(p)}')"><div class="object-view"></div><span class="object-label">${hasPhoto?'Produktfoto':'Produktillustration'}</span>
+    </div>
+    <div class="spec-text">
+    <div class="detail-summary">
+      <p class="overline"><span></span>${p.maker} · ${p.kind}</p>
+      <h2 id="detail-name" tabindex="-1">${p.name}</h2>
+      ${hasTestPrice(p.id)?`<div class="detail-offer"><div><span>Testpreis</span><strong>${priceText(p)}</strong>${unitPrice(p)}</div>${detailFavorite(p)}</div>
+        <div class="detail-cart-actions">${addCartButton(p.id, 'primary seller')}<button class="text-action" data-cart-open>Warenkorb öffnen</button></div>`:detailFavorite(p)}
+    </div>
+    <div class="detail-info">
+    <p class="detail-body">${p.description}</p>
     ${p.id==='avant-423'?'<p class="model-origin">Radnaben, Schutzdach und Greifer wurden in neun Fotos vermessen. Verkleidung, Reifenprofil und Hydraulikleitungen sind im 3D-Modell nachgebildet.</p>':''}
     ${'specs' in p
       ? '<dl>'+p.specs.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+'</dl>'
@@ -288,14 +343,16 @@ async function showProduct(p:Item) {
          <p class="seller-note">Seriendaten für die Grundmaschine. ¹ Die Hubkraft hängt unter anderem von Lastschwerpunkt, Anbaugerät und Gegengewicht ab.</p>`
       : p.id===enbergsLift.id
         ? `<a class="primary seller" href="${p.modelUrl}" download="ENBERGS-Raupenarbeitsbuehne.glb">3D-Modell herunterladen (.glb) ${icon('ArrowDown',16)}</a><p class="seller-note">Nach den Einsatzfotos modelliert. Die Abmessungen sind angenähert.</p>`
-      : hasTestPrice(p.id) ? `<div class="detail-offer"><div><span>Testpreis</span><strong>${priceText(p)}</strong>${unitPrice(p)}</div>${detailFavorite(p)}</div>
-        <div class="detail-cart-actions">${addCartButton(p.id, 'primary seller')}<button class="text-action" data-cart-open>Warenkorb öffnen</button></div>
+      : hasTestPrice(p.id) ? `
         <p class="seller-note">${p.id.startsWith('otto-')?'Konzeptmodell für OTTO World. ':''}Zahlung und Versand werden simuliert.</p>
         ${offerLink(p, 'merchant-detail-link')}
         ${partnerTag && 'asin' in p ? `<a class="model-download" href="${amazonProductUrl(p.asin, partnerTag)}" target="_blank" rel="sponsored noopener noreferrer">Alternatives Angebot bei Amazon.de</a><p class="seller-note">Werbung · Als Amazon-Partner verdiene ich an qualifizierten Verkäufen.</p>` : ''}` : ''}
-      ${!hasTestPrice(p.id) ? detailFavorite(p) : ''}</div>`;
+    </div></div>
+    ${suggestions(p)}`;
   shop.updateButtons();
   if(!detail.open)detail.showModal();
+  detail.scrollTop=0;
+  detail.querySelector<HTMLElement>('#detail-name')!.focus({preventScroll:true});
   try {
     const {inspectProduct}=await import('./inspection');
     if(generation!==detailGeneration||!detail.open)return;
@@ -303,6 +360,7 @@ async function showProduct(p:Item) {
     if(generation!==detailGeneration||!detail.open){current?.dispose();return;}
     if(!current)return;
     inspection=current;
+    detail.querySelector('.specimen')!.classList.add('has-model');
     detail.querySelector('[data-photo]')?.removeAttribute('hidden');
     const label=p.id===enbergsLift.id?'3D-Modell nach Einsatzfotos':p.id==='avant-423'?'3D-Modell aus Mehrbildmessung':p.id==='moka-express'?'Fotobasiertes 3D-Modell':'3D-Illustration';
     detail.querySelector('.object-label')!.textContent=label+' · Ziehen zum Drehen';
@@ -360,6 +418,11 @@ root.addEventListener('click',event=>{
     if(!hidden)fitPins();
   } else if(b.hasAttribute('data-cart-browse') || b.hasAttribute('data-browse'))openCatalogue();
   else if(b.dataset.product)showProductById(b.dataset.product);
+  else if(b.dataset.related)showProductById(b.dataset.related);
+  else if(b.hasAttribute('data-previous') && viewed.length>1){
+    viewed.pop();
+    void showProduct(viewed[viewed.length-1],true);
+  }
   else if(b.dataset.locate)void locateInStore(b.dataset.locate);
   else if(b.hasAttribute('data-photo')){
     const photo=detail.querySelector('.specimen')!.classList.toggle('show-photo');
@@ -378,7 +441,7 @@ root.addEventListener('click',event=>{
     list.querySelector('#pieces-title')!.textContent='Produkte '+areas[zone].shelf;
     viewer?.cancelRoute();list.querySelector('.sheet-items')!.innerHTML=areaItems(zone).map(compactProduct).join('');list.showModal();
   } else if(b.hasAttribute('data-close'))b.closest('dialog')?.close();
-  else if(b.dataset.mode&&viewer)setMode(b.dataset.mode as 'walk'|'orbit');
+  else if(b.dataset.mode&&viewer)setMode(b.dataset.mode as 'walk'|'orbit'|'rex');
   else if(b.hasAttribute('data-reset'))viewer?.reset();
   else if(b.hasAttribute('data-clean'))cleanView(!tour.classList.contains('clean'));
   else if(b.hasAttribute('data-ultra') && viewer){
@@ -390,22 +453,24 @@ root.addEventListener('click',event=>{
   else if(b.dataset.step&&event.detail===0)viewer?.move(b.dataset.step as Parameters<ShowroomController['move']>[0]);
 });
 tour.addEventListener('close',()=>{if(!tour.open)releaseViewer();});
-detail.addEventListener('close',()=>{if(detail.open)return;detailGeneration++;inspection?.dispose();inspection=undefined;});
+detail.addEventListener('close',()=>{if(detail.open)return;viewed.length=0;detailGeneration++;inspection?.dispose();inspection=undefined;});
 for(const dialog of [detail,list,chooser])dialog.addEventListener('click',event=>{
   if(event.target!==dialog)return;
   const r=dialog.getBoundingClientRect();
   if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
 });
+const directRex=location.hash==='#t-rex';
 const directLift=location.hash==='#enbergs-arbeitsbuehne';
 const directEntrance=location.hash==='#autohaus-eingang';
 const shortcut: Record<string,Exclude<World,'atrium'>>={'#autohaus':'dealership','#elektronikmarkt':'electronics','#kaffeebar':'coffee','#kueche':'kitchen','#wohnloft':'loft'};
 showLanding(directLift||directEntrance?'dealership':shortcut[location.hash]??'atrium');
 if(location.hash==='#sortiment')shop.openCatalog();
 if(shortcut[location.hash])shop.setDepartment(shortcut[location.hash]);
-if(directLift||directEntrance||location.hash==='#rundgang')void startTour(landing,directLift?'lift':directEntrance?'gate':undefined);
+if(directRex||directLift||directEntrance||location.hash==='#rundgang')void startTour(landing,directRex?'rex':directLift?'lift':directEntrance?'gate':undefined);
 if (location.hash === '#warenkorb') root.querySelector<HTMLButtonElement>('.header-cart')?.click();
 window.addEventListener('hashchange',()=>{
   if(location.hash==='#rundgang' && !tour.open)void startTour('atrium');
+  if(location.hash==='#t-rex')tour.open?setMode('rex'):void startTour('atrium','rex');
   if(location.hash==='#sortiment')shop.openCatalog();
   if(location.hash==='#showrooms'||!location.hash)showLanding(landing);
 });

@@ -7,10 +7,11 @@ import { loadAtelierModels } from './product-models';
 import { makeMaterials } from './materials';
 import { buildArchitecture } from './flagship-architecture';
 import { storeDisplays } from './store-displays';
+import { loadRexAsset, attachRex } from './rex';
 import { loftOrigin } from './store-walk';
 
 export async function buildStore(){
-  const models=await loadAtelierModels();
+  const [models,rexAsset]=await Promise.all([loadAtelierModels(),loadRexAsset()]);
   const materials=makeMaterials();
   const core=buildConnectedAtelier(materials,...models);
   const loft=buildOttoLoft();
@@ -31,9 +32,12 @@ export async function buildStore(){
   }
   const displays=displayLighting(gallery.group), candles=candleArrangement();
   group.add(candles.group);
+  const sections=[loft,core,gallery];
+  const collisions=sections.flatMap(s=>s.collisions);
+  const rex=attachRex(rexAsset,collisions);
+  if(rex)group.add(rex.group);
   group.updateMatrixWorld(true);
   const localLights=addShopLights(group);
-  const sections=[loft,core,gallery];
   function assetReady(){ group.dispatchEvent({type:'assetsready'}); }
   for(const child of [loft.group,gallery.group]){
     (child as T.Group<T.Object3DEventMap & {assetsready:{}}>).addEventListener('assetsready',assetReady);
@@ -79,6 +83,6 @@ export async function buildStore(){
     candles.update(seconds);
     localLights.update(seconds);
   }
-  return {group,loft,setLight,updateCandles,dispose:localLights.dispose,door,dealerDoor,cull,collisions:sections.flatMap(s=>s.collisions),
+  return {group,loft,setLight,updateCandles,rex,dispose(){rex?.dispose();localLights.dispose();},door,dealerDoor,cull,collisions,
     anchors:sections.flatMap(s=>s.anchors)};
 }

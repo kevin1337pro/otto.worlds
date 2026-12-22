@@ -1,10 +1,14 @@
 # OTTO World
 
-OTTO World ist ein unabhängiger Testshop. Vom verglasten Atrium aus sind Wohnloft, Küche, Technik, Kaffeebar und Autohaus in einem zusammenhängenden 3D-Store erreichbar. Der Katalog enthält **29 Artikel für Testbestellungen und zwei Ausstellungsstücke**. Der Filter „Bei OTTO“ führt zu 15 konkreten Produktseiten. Zu 14 davon gibt es ein Originalfoto. Preise und Verfügbarkeit werden nicht synchronisiert. Die Raumbilder sind Visualisierungen und die 3D-Modelle sind illustrative Entwürfe.
+OTTO World ist ein unabhängiger Testshop. Vom verglasten Atrium aus sind Wohnloft, Küche, Technik, Kaffeebar und Autohaus in einem zusammenhängenden 3D-Store erreichbar. Der Katalog enthält **32 Artikel für Testbestellungen und zwei Ausstellungsstücke**. Der Filter „Bei OTTO“ führt zu 18 konkreten Produktseiten. Zu 17 davon gibt es ein Originalfoto. Preise und Verfügbarkeit werden nicht synchronisiert. Die Raumbilder sind Visualisierungen und die 3D-Modelle sind illustrative Entwürfe.
 
 ## Rundgang und Bedienung
 
 „In 3D betreten“ öffnet die aktuelle Abteilung. Auf den Boden tippen, mit WASD oder den Pfeiltasten gehen und zum Umsehen ziehen. Ein Ziel auf der Karte oder im Menü oben links startet die Wegführung. Die Türen öffnen sich bei Annäherung. Das Plus an einem Artikel öffnet die Detailansicht mit drehbarem Modell. „Im Store ansehen“ führt zum Objekt.
+
+In der Produktansicht lassen sich drei passende Vorschläge mit einem Klick öffnen. „Zurück“ führt zum vorherigen Artikel. Bei Kaffeemaschinen stehen die drei anderen Modelle aus Küche und Kaffeebar zur Auswahl, jeweils mit Bild und Testpreis.
+
+„T-Rex“ startet die Begleitkamera für das etwa sieben Meter lange Skelett aus PHINIX.MEDIA – T-Rex Studio. Der Weg führt durch das Atrium und alle fünf Abteilungen. Mit Ziehen ändert sich der Blickwinkel. „T-Rex anhalten“ pausiert die Bewegung, „Gehen“ bringt dich wieder an deinen Standort. Auf der vergrößerten Karte kannst du den T-Rex ein- und ausblenden. Bei reduzierter Bewegung ist er anfangs ausgeblendet.
 
 Der Rundgang startet im Kerzenschein. In dieser Einstellung sind Sonne und direkte Strahler im Atrium aus. Die Flammen, Lichtreflexe und indirekt beleuchteten Galerien sind Teil der 3D-Szene. Über die Lichtauswahl oben im Rundgang sind auch Abendlicht und Tageslicht verfügbar. Bei aktivierter Systemeinstellung für reduzierte Bewegung bleibt das Kerzenlicht ruhig.
 
@@ -14,6 +18,7 @@ Die 4K-Taste schaltet auf geeigneten Geräten die höhere Auflösung ein. Im For
 | --- | --- |
 | `/` oder `/#showrooms` | Startseite mit Raumvorschauen |
 | `/#rundgang` | Rundgang im Atrium starten |
+| `/#t-rex` | Dem T-Rex mit Weihnachtsmütze durch den Store folgen |
 | `/#wohnloft`, `/#kueche` | Vorschau für Wohnen und Küche |
 | `/#kaffeebar`, `/#elektronikmarkt`, `/#autohaus` | Vorschau der jeweiligen Welt und ihr Sortiment |
 | `/#autohaus-eingang`, `/#enbergs-arbeitsbuehne` | Rundgang direkt vor der Automatiktür oder am Stellplatz der Bühne |

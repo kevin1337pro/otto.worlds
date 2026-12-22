@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { coffeeMachinePositions } from '../data/coffee-machines';
 import { candleLocations, type LightScene } from './atrium-lighting';
 
 // Three samples per metre, shared across the entire building. RGB stores the
@@ -93,6 +94,7 @@ export function makeLightVolume(candle=false) {
   for(const x of [-2.72,2.5])fixture(x,2.98,-2.83,6,3.78,1.35);
   for(const x of [-3.34,0,3.34])fixture(x,3.5,-3.85,2.9,3.21,1.2);
   fixture(0,3.91,.37,11,4.92,1.2);
+  for(const x of Object.values(coffeeMachinePositions))fixture(x,1.78,-2.91,.54,1.18,1,true);
   for(const x of [-4.94,-1.79,1.79,4.94])for(let i=0;i<10;i++)fixture(x,3.73,5.4+i*1.30,2.65,4.6,.68);
   for(const x of [-3.55,0,3.55])fixture(x,3.56,17.33,5,4);
   for(const x of [12.73,20.84])for(const z of [-13,-11.16,-9.22,-7.3])fixture(x,4.48,z,4.64,5.3,1.9);

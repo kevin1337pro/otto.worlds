@@ -445,3 +445,39 @@ footer { font-size: .875rem; }
 }
 
 #tour:has(.stage-status:not([hidden])) .stage > * {visibility:hidden}
+
+#tour[data-view=rex] #tour-hint { display: none; }
+#tour .rex-pause:not([hidden]) {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:38px;
+  padding:7px 16px;
+  font-size:.86rem;
+  font-weight:650;
+  color:white;
+  border-radius:22px;
+  background:#211812e6;
+  border:1px solid #fff4;
+}
+#tour .rex-pause:hover { background:#151414; }
+#tour .sm-exhibit:not([hidden]) {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:13px;
+  padding:9px;
+  background:#fff8ee;
+  color:#634023;
+  font-weight:600;
+  cursor:pointer;
+}
+.sm-exhibit input { accent-color:#704118; width:17px; height:17px; }
+.sm-rex { pointer-events:none; }
+@media (max-width: 535px) {
+  #tour .modes button[data-mode] svg {display:none}
+  #tour .modes button, #tour .modes button[data-ultra] {padding-inline:7px;}
+}
+@media (max-width: 355px) {
+  #tour .modes button, #tour .modes button[data-ultra] {padding-inline:5px;font-size:.76rem;}
+}

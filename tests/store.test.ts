@@ -69,7 +69,7 @@ test('the demo till uses the same item prices in all five departments', () => {
 
 test('OTTO links lead to individual articles, and model-only previews stay separate from photographs', () => {
   const links=catalog.filter(p=>ottoLink(p)).map(p=>new URL(ottoLink(p)!));
-  assert.equal(links.length,15);
+  assert.equal(links.length,18);
   assert.equal(new Set(links.map(url=>url.href)).size,links.length);
   for(const url of links){
     assert.equal(url.origin,'https://www.otto.de');
@@ -77,7 +77,7 @@ test('OTTO links lead to individual articles, and model-only previews stay separ
   }
   assert.equal(inventory.kitchen.length,5);
   for(const product of catalog){
-    const path=product.id.startsWith('kitchen-')?'/catalog/otto-originals/'+product.id+'.jpg':ottoOffers[product.id]?.image;
+    const path='ottoUrl' in product?'/catalog/otto-originals/'+product.id+'.jpg':ottoOffers[product.id]?.image;
     if(path)assert.equal(readFileSync(new URL('../public'+path,import.meta.url)).readUInt16BE(),0xffd8);
   }
   assert.equal(ottoOffers.keyboard.image,undefined);
