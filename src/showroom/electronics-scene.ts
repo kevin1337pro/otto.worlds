@@ -5,6 +5,7 @@ import { buildAccessory, isAccessory } from './accessory-models';
 import { contactFloor, honedStone } from './department-finishes';
 import { shopLabel } from './shop-label';
 import { electronicsEnd } from './store-plan';
+import { gamingRoom } from './gaming-room';
 import { techGallery } from './tech-gallery';
 
 type DisplayId = ElectronicsId | 'brio-100' | 't7-shield' | 'stream-deck-mini';
@@ -257,14 +258,12 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
     box(.07,.25,length,charcoal,-5.95,2.79,center);
   }
   panel(2*doorHalfWidth,4.12-doorHeight,white,dealerGate.x+.044,(4.12+doorHeight)/2,dealerGate.z,Math.PI/2);
-  panel(12,4.12,slate,0,2.06,electronicsEnd,Math.PI);
   for(const side of [-1,1]){
     panel(1,4.12,white,side*5.5,2.06,4.3);
     for(let z=5.6;z<electronicsEnd-.1;z+=2.35) {
       if (side>0 ? z<8.2 || z>11.8 : z<beforeGate || z>afterGate) box(.024,2.50,.018,trims,side>0?5.796:-5.94,1.39,z);
     }
   }
-  box(11.93,.18,.16,charcoal,0,.09,electronicsEnd-.09);
   // Ceiling baffles, suspended extrusion and slim light diffusers.
   for(let i=0;i<13;i++)box(11.92,.092,.055,gunmetal,0,3.99,4.65+i*1.08);
   for(const x of [-4.94,-1.79,1.79,4.94]){
@@ -376,6 +375,7 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
     box(.045,.018,b-a,light,-5.923,2.652,(a+b)/2);
   }
   const rearBases=techGallery({group,anchors,collisions},m,countertop,electronicsEnd,models);
+  gamingRoom({group,anchors,collisions},m,models);
   // One draw per material/shape for all static repeated shop furniture and stock.
   for(const [geometry,mats] of batches)for(const [material,matrices] of mats){
     const instanced=new THREE.InstancedMesh(geometry,material,matrices.length);

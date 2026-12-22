@@ -14,3 +14,7 @@ Die Architektur lädt die Dateien vom eigenen Server. Bis zum Laden zeigen proze
 ## STIHL-Werkzeugausstellung
 
 Die beiden MSA 600 C-O mit 50 und 63 cm Schiene stammen aus dem bereitgestellten STIHL-Projekt, Modellversion 5. Für die Detailansicht werden je vier Abschnitte des ursprünglichen gzip-komprimierten GLB geladen. Die Galerie verwendet separat vereinfachte Kopien beider Varianten. Waldmotiv und Wortmarke stammen aus demselben Projekt. Die Produktbilder wurden aus den Modellen gerendert. Es handelt sich um eine unabhängige Visualisierung.
+
+## Call-of-Duty-Themenbereich
+
+Die Hüllen für Black Ops 6, Modern Warfare III und Modern Warfare II sind eigene Entwürfe für den Testshop. Die SVG-Illustrationen, 3D-Modelle und topografischen Monitorbilder entstehen unabhängig von den Spielen. Das Bergpanorama mit Radarstation und Hubschrauber ist ein KI-generiertes Motiv für die Rückwand. Die Vorschaubilder für Technikgalerie und Gaming-Arena stammen aus dem 3D-Rundgang. Es gibt keine Lizenzschlüssel, Downloads oder echten Verkäufe.

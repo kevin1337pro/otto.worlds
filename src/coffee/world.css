@@ -93,7 +93,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 3px solid
 .world-description { max-width: 33ch; font-size: clamp(1.05rem,1.28vw,1.45rem); line-height: 1.48; text-wrap: pretty; }
 .tour-entry { margin-top: clamp(22px,2.1vw,38px); display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .tour-entry button { pointer-events: auto; }
-.tour-entry :is([data-lift],[data-tech]) { text-decoration: underline; text-underline-offset: 4px; }
+.tour-entry :is([data-lift],[data-tech],[data-gaming]) { text-decoration: underline; text-underline-offset: 4px; }
 .primary, .cart-add, .product-card .buy-small, .saved-offer .buy-small {
   background: var(--red); color: #fff; font-weight: 700; border-radius: 28px;
   transition: background .16s ease, transform .16s ease;

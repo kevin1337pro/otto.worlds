@@ -40,6 +40,10 @@ export async function inspectProduct(host: HTMLElement, id: string) {
     scene.environmentIntensity = .32;
     renderer.toneMappingExposure = .84;
   }
+  if(id.startsWith('cod-')){
+    scene.environmentIntensity=.38;
+    renderer.toneMappingExposure=.88;
+  }
   if(id.startsWith('stihl-')){
     scene.environmentIntensity=.58;
     renderer.toneMappingExposure=.95;
@@ -61,6 +65,7 @@ export async function inspectProduct(host: HTMLElement, id: string) {
   orbit.enablePan = false;
   if(id==='enbergs-arbeitsbuehne') camera.position.set(.48,.29,-1).normalize();
   else if(id==='avant-423') camera.position.set(.6,.3,1).normalize();
+  else if(id.startsWith('cod-')) camera.position.set(-.31,.10,1).normalize();
   else if(id.startsWith('stihl-')) camera.position.set(.32,.23,1).normalize();
   else camera.position.set(.43,.32,1).normalize();
   const render = () => renderer.render(scene, camera);

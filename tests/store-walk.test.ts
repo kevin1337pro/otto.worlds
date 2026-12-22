@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Box2, Vector2 } from 'three';
 import { dealerGate, thresholdZ } from '../src/showroom/atelier-walk';
-import { entranceHalfWidth, shopDepth, shopHalfWidth, southShops, southWall, treeSite } from '../src/showroom/store-plan';
-import { doorView, liftView, techGalleryView, routeBetween, views, walkable, zoneAt, type Point, type StoreZone } from '../src/showroom/store-walk';
+import { electronicsEnd, gamingEnd, entranceHalfWidth, shopDepth, shopHalfWidth, southShops, southWall, treeSite } from '../src/showroom/store-plan';
+import { doorView, liftView, techGalleryView, gamingView, routeBetween, views, walkable, zoneAt, type Point, type StoreZone } from '../src/showroom/store-walk';
 
 function box(left: number, near: number, right: number, far: number) {
   return new Box2(new Vector2(left, near), new Vector2(right, far));
@@ -26,8 +26,16 @@ const fixtures = [
     island(southShops.perfume+side*1.54,southWall+5.26,1.72,1.54),
     island(southShops.perfume+side*1.45,southWall+7.89,1.57,1.24),
     island(side*2.85,21.60,3.10,1.30),
+    island(side*3.34,31.55,3.35,.97),
+    island(side*2.555,30.45,.72,.74),
+    island(side*4.125,30.45,.72,.74),
+    island(side*2.26,34.52,1.46,.99),
+    island(side*5.19,36.88,1.09,.92),
+    island(side*5.19,35.8,1.09,.92),
   ]),
   island(-3.50,20.28,.61,.67),
+  island(-3.96,25.47,3.48,.82),island(3.96,25.776,3.24,.46),
+  island(0,34.98,1.46,.99),
   island(southShops.perfume,southWall+10.75,3.25,.90),
   ...[[treeSite.radius + .22, 1.05], [1.05, treeSite.radius + .22], [1.78, 1.78]].map(([w, d]) =>
     box(treeSite.x - w, treeSite.z - d, treeSite.x + w, treeSite.z + d)),
@@ -38,8 +46,8 @@ function viewPoint(view: typeof views.atrium): Point {
   return [view[0], view[1]];
 }
 
-function assertClearRoute(from: Point, to: Point) {
-  const waypoints = routeBetween(from, to, fixtures);
+function assertClearRoute(from: Point, to: Point, obstacles=fixtures) {
+  const waypoints = routeBetween(from, to, obstacles);
   assert.deepEqual(waypoints.at(-1), to, `Route from ${from} must reach ${to}`);
   let previous = from;
   for (const next of waypoints) {
@@ -48,7 +56,7 @@ function assertClearRoute(from: Point, to: Point) {
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .025));
     for (let i = 0; i <= steps; i++) {
       const x = previous[0] + dx * i / steps, z = previous[1] + dz * i / steps;
-      assert.ok(walkable(x, z, fixtures), `Blocked at (${x.toFixed(3)}, ${z.toFixed(3)}) on ${from} → ${to}`);
+      assert.ok(walkable(x, z, obstacles), `Blocked at (${x.toFixed(3)}, ${z.toFixed(3)}) on ${from} → ${to}`);
     }
     previous = next;
   }
@@ -147,5 +155,40 @@ test('guided routes reach the rear of all three extensions past their display is
   }
   assertClearRoute(entrance,viewPoint(techGalleryView));
   for(const x of [-2.85,2.85])assert.equal(walkable(x,21.60,fixtures),false);
-  assert.equal(walkable(0,26.50,fixtures),false);
+  assert.equal(walkable(0,26.50,fixtures),true);
+});
+
+
+test('the Call of Duty room extends electronics through its open central doorway',()=>{
+  const entry=viewPoint(gamingView);
+  assert.deepEqual(gamingView,[0,26.67,0,36.1,1.33]);
+  for(const z of [electronicsEnd-.75,electronicsEnd,entry[1],gamingEnd-.28]){
+    assert.equal(zoneAt(0,z),'electronics');
+    assert.ok(walkable(0,z,fixtures,0,0));
+  }
+  assertClearRoute(entrance,entry);
+  assertClearRoute(entry,viewPoint(views.coffee));
+  assertClearRoute(viewPoint(techGalleryView),[0,gamingEnd-.28]);
+  for(const x of [-2.26,0,2.26]){
+    assertClearRoute(entry,[x,33.3]);
+    assert.ok(!walkable(x,x===0?34.98:34.52,fixtures));
+  }
+  for(const x of [-5.7,4.76,5.7]){
+    assert.equal(walkable(x,gamingEnd-.25,fixtures),true);
+    assert.equal(walkable(x,electronicsEnd,fixtures),false);
+  }
+  for(const [x,z] of [[5.85,34],[-5.85,34],[0,gamingEnd-.10],[6.06,34],[-6.06,34]]){
+    assert.equal(walkable(x,z,fixtures),false);
+    assert.deepEqual(routeBetween(entry,[x,z],fixtures),[]);
+  }
+});
+
+test('guidance can search and detour beyond the previous store grid in both directions',()=>{
+  const obstacles=[...fixtures,box(-6,33.1,2.4,34.2)];
+  const near:Point=[-3.5,32.33],far:Point=[-3.5,gamingEnd-.54];
+  for(const [from,to] of [[near,far],[far,near]]){
+    const path=assertClearRoute(from,to,obstacles);
+    assert.ok(path.some(([x,z])=>x>2.4&&z>32),'must route around the fixture in the new room');
+  }
+  assert.deepEqual(routeBetween(near,[0,33.7],obstacles),[]);
 });

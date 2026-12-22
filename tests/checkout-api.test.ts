@@ -215,6 +215,9 @@ test('a mixed cart from all seven departments appears as one order with one ship
   t.after(() => sqlite.close());
 
   const selection = [
+    { id: 'cod-bo6', quantity: 1, department: 'electronics' },
+    { id: 'cod-mw2', quantity: 1, department: 'electronics' },
+    { id: 'cod-mw3', quantity: 1, department: 'electronics' },
     { id: 'kitchen-artisan-red', quantity: 1, department: 'kitchen' },
     { id: 'moka-express', quantity: 2, department: 'coffee' },
     { id: 'otto-sofa', quantity: 1, department: 'loft' },

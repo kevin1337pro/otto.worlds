@@ -1,4 +1,6 @@
 import './atelier.css';
+import { electronicsEnd } from '../showroom/store-plan';
+import { games } from '../data/gaming';
 import { icon } from '../ui/icons';
 import './storefront.css';
 import { enbergsLift } from '../data/enbergs';
@@ -34,8 +36,8 @@ const areas = {
     intro:'Von der Küchenmaschine bis zum Siebträger. Sieh dir die Geräte von allen Seiten an und vergleiche sie am Küchentresen.',
     image:'/images/kitchen-view.webp',alt:'Küchenstudio mit KitchenAid, De’Longhi und Smeg',shelf:'in der Küche'},
   electronics: { title: 'Technik', symbol: 'Headphones', heading: 'Technikwelt',
-    intro: 'Teste den Gamingplatz und entdecke Kopfhörer, Konsolen und die neue Heimkinowand.',
-    image: '/images/technikgalerie.jpg', alt: 'Gaming- und Audioinseln vor der großen Heimkinowand', shelf: 'aus der Technikwelt' },
+    intro: 'Entdecke Audio, Heimkino und die neue Call-of-Duty-Arena mit vier Gaming-Plätzen.',
+    image: '/images/technikgalerie.jpg', alt: 'Gaming- und Audioinseln in der Technikgalerie', shelf: 'aus der Technikwelt' },
   coffee: { title: 'Kaffeebar', symbol: 'Coffee', heading: 'Kaffeebar',
     intro: 'Erkunde die Kaffeebar und zerlege die Moka Express im interaktiven 3D-Modell.',
     image: '/images/slow-coffee.webp', alt: 'Walnusstheke und Verkostungsinsel der Kaffeebar', shelf: 'an der Kaffeebar' },
@@ -46,6 +48,7 @@ const areas = {
 const partnerTag = (import.meta.env.VITE_AMAZON_PARTNER_TAG as string | undefined)?.trim();
 const root = document.querySelector<HTMLElement>('#atelier')!;
 const closeIcon = icon('X', 20), foot = icon('Footprints', 20);
+let inGaming=false;
 let landing: World = 'atrium', zone: World = 'atrium';
 
 rememberPreviousReceipt();
@@ -61,7 +64,7 @@ ${shopHeader(`<form role="search" class="store-search">
     <div class="world-intro">${icon('Box', 18)} Virtueller Store</div>
     <h1 id="room-heading"></h1><p class="world-description"></p>
     <div class="tour-entry"><button class="primary" data-tour>${icon('Footprints', 21)} In 3D betreten</button>
-    <button data-lift hidden>Zur Arbeitsbühne</button><button data-tech hidden>Zum Heimkino</button></div>
+    <button data-lift hidden>Zur Arbeitsbühne</button><button data-tech hidden>Heimkino</button><button data-gaming hidden>Call of Duty</button></div>
   </div>
   <div class="world-controls">
     <div class="world-tabs" role="group" aria-label="Raumvorschau wählen">
@@ -96,7 +99,8 @@ ${cartMarkup}
 <dialog id="room-switch" aria-labelledby="switch-title">
   <div class="sheet-head"><h2 id="switch-title">Raum wechseln</h2><button class="round" data-close aria-label="Raumauswahl schließen">${closeIcon}</button></div>
   <p class="room-guide">Wähle ein Ziel. Wir führen dich durch den Store.</p><div class="room-choices">${Object.entries(areas).map(([id,area])=>`
-    <button data-visit="${id}"><img src="${area.image}" alt="" loading="lazy"><span>${area.title} ${foot}</span></button>`).join('')}</div>
+    <button data-visit="${id}"><img src="${area.image}" alt="" loading="lazy"><span>${area.title} ${foot}</span></button>`).join('')}
+    <button data-visit="gaming"><img src="/images/gaming.jpg" alt="" loading="lazy"><span>Call of Duty ${foot}</span></button></div>
 </dialog>
 <dialog id="detail" aria-labelledby="detail-name"></dialog>`;
 
@@ -121,15 +125,15 @@ function pauseExhibit(value:boolean){
   viewer?.pauseRex(value);
 }
 pause.addEventListener('click',()=>pauseExhibit(!rexPaused));
-function walkToZone(place:World) {
+function walkToZone(place:World, destination?:'gaming') {
   setMode('walk');
-  viewer?.walkTo(place);
+  viewer?.walkTo(destination ?? place);
 }
-function displayGuide(dest:World|'floor'|undefined,metres:number){
+function displayGuide(dest:World|'gaming'|'floor'|undefined,metres:number){
   guide.hidden=!dest;
   if(!dest)return;
   const label=guide.querySelector('strong')!;
-  const text=(dest==='floor'?'Ziel':areas[dest].title)+' · '+metres+' m';
+  const text=(dest==='floor'?'Ziel':dest==='gaming'?'Call of Duty':areas[dest].title)+' · '+metres+' m';
   if(text!==label.textContent) label.textContent=text;
 }
 const previewPins:Partial<Record<World,Record<string,number[]>>>={
@@ -138,7 +142,7 @@ const previewPins:Partial<Record<World,Record<string,number[]>>>={
     'kitchen-artisan-red':[73.3,70.2],'kitchen-dedica':[82.4,71.1],'kitchen-kettle':[91.7,69.4]},
   tools:{'stihl-63':[27.7,55],'stihl-50':[72.3,55]},
   perfume:{'perfume-rose':[38.8,53.9],'perfume-fresh':[43,50.4],'perfume-night':[57,50.4],'perfume-amber':[61.2,53.9]},
-  electronics:{headphones:[26,56],console:[77,58],monitor:[87,53]},
+  electronics:{headphones:[27,55],console:[71,61],monitor:[82,55],'cod-bo6':[50,51]},
   kitchen:{'kitchen-artisan':[46,55],'kitchen-dedica':[59.8,58],'kitchen-kettle':[73,61],'kitchen-toaster':[88,65]}
 };
 function areaItems(zone:World) {
@@ -156,6 +160,7 @@ function showLanding(selected:World) {
   root.querySelector('#room-heading')!.textContent=area.heading;
   root.querySelector('.world-description')!.textContent=area.intro;
   root.querySelector<HTMLElement>('[data-lift]')!.hidden = selected !== 'dealership';
+  root.querySelector<HTMLElement>('[data-gaming]')!.hidden = selected !== 'electronics';
   root.querySelector<HTMLElement>('[data-tech]')!.hidden = selected !== 'electronics';
   const pins = areaItems(selected).map(p => {
     const pin=previewPins[selected]?.[p.id] ?? (!previewPins[selected]&&'pin' in p&& !('preview' in p) ? p.pin:undefined);
@@ -182,12 +187,13 @@ function fitPins() {
     pin.style.setProperty('--tooltip-offset', Math.max(bounds.left+115-r.x-r.width/2, Math.min(0,bounds.right-115-r.x-r.width/2))+'px');
   }
 }
-function showZone(next:World) {
+function showZone(next:World, gaming=false) {
+  inGaming=gaming;
   zone=next; tour.dataset.zone=next;
   for(const button of chooser.querySelectorAll<HTMLButtonElement>('[data-visit]')) {
-    button.setAttribute('aria-current',String(button.dataset.visit===next));
+    button.setAttribute('aria-current',String(button.dataset.visit===(gaming?'gaming':next)));
   }
-  tour.querySelector('#zone-title')!.textContent=areas[next].title;
+  tour.querySelector('#zone-title')!.textContent=gaming?'Call of Duty':areas[next].title;
   tour.querySelector('#tour-hint')!.textContent=walkingHint();
 }
 function walkingHint(){
@@ -239,7 +245,7 @@ function updateLightChoice(){
   return mode;
 }
 lightChoice.addEventListener('change',()=>viewer?.setLight(updateLightChoice()));
-async function startTour(start:World=landing, entranceOverride?:'lift'|'gate'|'tech'|'rex') {
+async function startTour(start:World=landing, entranceOverride?:'lift'|'gate'|'tech'|'gaming'|'rex') {
   if(tour.open)releaseViewer();
   cleanView(false);
   const generation=++viewGeneration;
@@ -247,8 +253,8 @@ async function startTour(start:World=landing, entranceOverride?:'lift'|'gate'|'t
   if (start!==landing) showLanding(start);
   changeRoom.disabled=true;
   if(!tour.open)tour.showModal();
-  showZone(entrance==='gate'?'electronics':start);tour.classList.remove('unavailable');status.hidden=false;status.textContent='Der Rundgang öffnet …';
-  tour.querySelector<HTMLElement>('.stage')!.style.setProperty('--room-cover',`url("${areas[start].image}")`);
+  showZone(entrance==='gate'?'electronics':start,entrance==='gaming');tour.classList.remove('unavailable');status.hidden=false;status.textContent='Der Rundgang öffnet …';
+  tour.querySelector<HTMLElement>('.stage')!.style.setProperty('--room-cover',`url("${entrance==='gaming'?'/images/gaming.jpg':areas[start].image}")`);
   lights.hidden=true;
   lightChoice.value='candle';
   updateLightChoice();
@@ -272,7 +278,8 @@ async function startTour(start:World=landing, entranceOverride?:'lift'|'gate'|'t
         stage.querySelector('canvas')?.focus({preventScroll:true});
       },
       onPosition(x,z,yaw,dept){
-        if(zone!==dept)showZone(dept);
+        const gaming=dept==='electronics' && z>=electronicsEnd;
+        if(zone!==dept || inGaming!==gaming)showZone(dept,gaming);
         storeMap.update(x,z,yaw,dept);
       }
     });
@@ -319,8 +326,8 @@ function suggestions(p:Item){
     <div class="alternatives-grid">${items.map(item=>`
       <button type="button" class="alternative" data-related="${item.id}" title="${item.maker} ${item.name}">
         <span class="alternative-picture"><img src="${photo(item)}" alt="" width="140" height="90"></span>
-        <span class="alternative-brand">${item.maker}</span>
-        <span class="alternative-model">${item.name}</span>
+        <span class="alternative-brand">${'short' in item?'Call of Duty':item.maker}</span>
+        <span class="alternative-model">${'short' in item?item.short:item.name}</span>
         <strong>${hasTestPrice(item.id)?'<span class="sr-only">Testpreis </span>':''}${priceText(item)}</strong>
       </button>`).join('')}</div>
   </section>`;
@@ -444,18 +451,23 @@ root.addEventListener('click',event=>{
     b.textContent=photo?'3D-Modell':'Produktfoto';
   }
   else if(b.hasAttribute('data-lift'))void startTour('dealership','lift');
+  else if(b.hasAttribute('data-gaming'))void startTour('electronics','gaming');
   else if(b.hasAttribute('data-tech'))void startTour('electronics','tech');
   else if(b.hasAttribute('data-tour'))void startTour();
   else if(b.hasAttribute('data-stop')){viewer?.cancelRoute();stage.querySelector('canvas')?.focus({preventScroll:true});}
   else if(b.hasAttribute('data-rooms')){viewer?.cancelRoute();chooser.showModal();}
   else if(b.dataset.visit) {
     chooser.close();
-    if(viewer)walkToZone(b.dataset.visit as World);else void startTour(b.dataset.visit as World);
+    const gaming=b.dataset.visit==='gaming';
+    const target=gaming?'electronics':b.dataset.visit as World;
+    if(viewer)walkToZone(target,gaming?'gaming':undefined);
+    else void startTour(target,gaming?'gaming':undefined);
   }
   else if(b.hasAttribute('data-exit'))tour.close();
   else if(b.hasAttribute('data-list')){
-    list.querySelector('#pieces-title')!.textContent='Produkte '+areas[zone].shelf;
-    viewer?.cancelRoute();list.querySelector('.sheet-items')!.innerHTML=areaItems(zone).map(compactProduct).join('');list.showModal();
+    list.querySelector('#pieces-title')!.textContent=inGaming?'Call of Duty · PS5':'Produkte '+areas[zone].shelf;
+    const items=inGaming?games:areaItems(zone);
+    viewer?.cancelRoute();list.querySelector('.sheet-items')!.innerHTML=items.map(compactProduct).join('');list.showModal();
   } else if(b.hasAttribute('data-close'))b.closest('dialog')?.close();
   else if(b.dataset.mode&&viewer)setMode(b.dataset.mode as 'walk'|'orbit'|'rex');
   else if(b.hasAttribute('data-reset'))viewer?.reset();
@@ -475,20 +487,23 @@ for(const dialog of [detail,list,chooser])dialog.addEventListener('click',event=
   const r=dialog.getBoundingClientRect();
   if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
 });
+const directGaming=location.hash==='#call-of-duty';
 const directTech=location.hash==='#technikgalerie';
 const directRex=location.hash==='#t-rex';
 const directLift=location.hash==='#enbergs-arbeitsbuehne';
 const directEntrance=location.hash==='#autohaus-eingang';
 const shortcut: Record<string,Exclude<World,'atrium'>>={'#werkzeugladen':'tools','#werkzeug':'tools','#parfuemerie':'perfume','#parfumerie':'perfume','#autohaus':'dealership','#elektronikmarkt':'electronics','#kaffeebar':'coffee','#kueche':'kitchen','#wohnloft':'loft'};
-showLanding(directTech?'electronics':directLift||directEntrance?'dealership':shortcut[location.hash]??'atrium');
+showLanding(directGaming||directTech?'electronics':directLift||directEntrance?'dealership':shortcut[location.hash]??'atrium');
 if(location.hash==='#sortiment')shop.openCatalog();
 if(shortcut[location.hash])shop.setDepartment(shortcut[location.hash]);
 const roomTour=()=>shortcut[location.hash.replace('#rundgang/','#')];
-if(directTech)void startTour('electronics','tech');
+if(directGaming)void startTour('electronics','gaming');
+else if(directTech)void startTour('electronics','tech');
 else if(location.hash.startsWith('#rundgang/') && roomTour())void startTour(roomTour());
 else if(directRex||directLift||directEntrance||location.hash==='#rundgang')void startTour(landing,directRex?'rex':directLift?'lift':directEntrance?'gate':undefined);
 if (location.hash === '#warenkorb') root.querySelector<HTMLButtonElement>('.header-cart')?.click();
 window.addEventListener('hashchange',()=>{
+  if(location.hash==='#call-of-duty')void startTour('electronics','gaming');
   if(location.hash==='#technikgalerie')void startTour('electronics','tech');
   if(location.hash.startsWith('#rundgang/') && roomTour())void startTour(roomTour());
   if(shortcut[location.hash]){

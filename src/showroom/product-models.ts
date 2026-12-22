@@ -47,6 +47,12 @@ export function loadAtelierModels() {
 
 /** One product source for shop displays, studio inspection and catalogue photography. */
 export async function loadProductModel(id: string, materials: Materials): Promise<Group> {
+  if(id.startsWith('cod-')){
+    const { gamingCase }=await import('./gaming-cases');
+    const model=gamingCase(id);
+    await model.userData.ready;
+    return model;
+  }
   if(id==='stihl-50'||id==='stihl-63'){
     const {stihlModel}=await import('./stihl-models');
     return stihlModel(id,true);

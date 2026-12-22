@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { electronicsEnd, gamingEnd, gamingDoorHalfWidth, gamingWallDepth } from '../src/showroom/store-plan';
 import { atelierCanStand, atelierZone, doorOpening, thresholdZ, dealerGate } from '../src/showroom/atelier-walk';
 
 test('shared wall and retracted door leaves constrain the same bidirectional passage', () => {
@@ -23,7 +24,7 @@ test('perimeter changes only beyond the shared wall',()=>{
   assert.ok(!atelierCanStand(6.01,9,[],1));
   assert.ok(atelierCanStand(0,18.4,[],1));
   assert.ok(atelierCanStand(0,25.8,[],1));
-  assert.ok(!atelierCanStand(0,26.2,[],1));
+  assert.ok(atelierCanStand(0,26.2,[],1));
 });
 
 test('the second door opens from both sides at the right turn beyond the last rack', () => {
@@ -51,5 +52,29 @@ test('showroom perimeter is solid except for the shared door', () => {
   const {x,z} = dealerGate;
   for (const direction of [-1,1]) assert.equal(atelierCanStand(x+direction*.1,z-3,[],1,1),false);
   assert.ok(atelierCanStand(-26,25,[],0,0));
-  for (const [x,z] of [[-28,17],[-20,5],[-19,27],[0,27],[-6.1,3]]) assert.equal(atelierCanStand(x,z,[],1,1),false);
+  for (const [x,z] of [[-28,17],[-20,5],[-19,27],[0,38.3],[-6.1,3]]) assert.equal(atelierCanStand(x,z,[],1,1),false);
+});
+
+
+test('the gaming partition has a fixed four-metre opening and accounts for depth and body radius',()=>{
+  assert.equal(gamingDoorHalfWidth*2,4);
+  assert.equal(gamingWallDepth,.30);
+  assert.equal((gamingEnd-electronicsEnd).toFixed(2),'12.00');
+  for(const sign of [-1,1]){
+    for(const z of [electronicsEnd-.15,electronicsEnd,electronicsEnd+.15]){
+      assert.ok(atelierCanStand(sign*1.77,z,[],0,0));
+      assert.equal(atelierCanStand(sign*1.80,z,[],0,0),false);
+      assert.equal(atelierCanStand(sign*4.2,z,[],0,0),false);
+    }
+    for(const direction of [-1,1]){
+      assert.equal(atelierCanStand(sign*4.2,electronicsEnd+direction*.36,[],1,1),false);
+      assert.ok(atelierCanStand(sign*4.2,electronicsEnd+direction*.38,[],0,0));
+    }
+    assert.ok(atelierCanStand(sign*5.77,35,[],0,0));
+    assert.equal(atelierCanStand(sign*5.79,35,[],1,1),false);
+  }
+  assert.ok(atelierCanStand(0,gamingEnd-.23,[],0,0));
+  assert.equal(atelierCanStand(0,gamingEnd-.21,[],1,1),false);
+  assert.equal(atelierZone(36,0),'electronics');
+  assert.equal(atelierCanStand(-7,28,[],1,1),false);
 });

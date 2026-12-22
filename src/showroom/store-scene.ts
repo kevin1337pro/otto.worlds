@@ -11,7 +11,7 @@ import { loadRexAsset, attachRex } from './rex';
 import { chainsaws } from '../data/boutiques';
 import { stihlModel } from './stihl-models';
 import { southShop } from './south-shops';
-import { treeSite, southShops, electronicsEnd } from './store-plan';
+import { treeSite, southShops, gamingEnd } from './store-plan';
 import { christmasTree } from './christmas-tree';
 import { dressStore } from './festive-decor';
 import { loftOrigin } from './store-walk';
@@ -43,7 +43,7 @@ export async function buildStore(){
   dressStore(group,core.atelier!,loft.group,tools.group,perfume.group);
   // Interior ceilings stop the glazed atrium's sun shadows at the department walls.
   const ceiling=new T.MeshBasicMaterial({side:T.DoubleSide,shadowSide:T.DoubleSide,colorWrite:false,depthWrite:false});
-  for(const [x,z,y,w,d] of [[0,(4.3+electronicsEnd)/2,4.14,12,electronicsEnd-4.3],[0,0,4.14,10,8.6],[17,-9.72,4.68,13,10]]){
+  for(const [x,z,y,w,d] of [[0,(4.3+gamingEnd)/2,4.14,12,gamingEnd-4.3],[0,0,4.14,10,8.6],[17,-9.72,4.68,13,10]]){
     const shade=new T.Mesh(new T.PlaneGeometry(w,d),ceiling);
     shade.position.set(x,y,z);shade.rotation.x=-Math.PI/2;shade.castShadow=true;
     shade.raycast=()=>{};group.add(shade);

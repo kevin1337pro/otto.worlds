@@ -9,29 +9,6 @@ type Footprint = [x:number,z:number,w:number,d:number];
 type Display = 'monitor'|'keyboard'|'mouse'|'stream-deck-mini'|'console'|'headphones'|'speaker'|'otto-tv'|'otto-speaker';
 const labels:Record<Display,string>={monitor:'LG UltraGear 27GP850-B',keyboard:'Logitech K380',mouse:'Logitech MX Master 3S','stream-deck-mini':'Elgato Stream Deck Mini',console:'Nintendo Switch OLED',headphones:'Sony WH-1000XM5',speaker:'JBL Flip 6','otto-tv':'OTTO World Vision 65″','otto-speaker':'OTTO World Studio Tower'};
 
-// A luminous image panel in the gaming bay shows a long-exposure racing circuit.
-// Sideways sweeps, reflected light and the vanishing point remain legible down the main aisle.
-function circuitPrint(){
-  const w=768,h=380;
-  const map=painted(w,h,c=>{
-    const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#1b213d');sky.addColorStop(.48,'#553c59');sky.addColorStop(.69,'#bb715a');sky.addColorStop(1,'#181929');
-    c.fillStyle=sky;c.fillRect(0,0,w,h);
-    const sunset=c.createRadialGradient(531,190,2,531,190,176);sunset.addColorStop(0,'rgba(255,215,164,.78)');sunset.addColorStop(.41,'rgba(255,149,105,.27)');sunset.addColorStop(1,'rgba(255,140,99,0)');c.fillStyle=sunset;c.fillRect(0,0,w,h);
-    for(let i=0;i<4;i++){
-      c.fillStyle=['#7b6173','#65546a','#4a445d','#34384d'][i];c.beginPath();c.moveTo(0,h);
-      for(let x=0;x<=w;x+=3){const y=148+i*18+17*Math.sin(x*.012+i*.73)+9*Math.sin(x*.027+i*1.6)+4*Math.sin(x*.067+i);c.lineTo(x,y);}c.lineTo(w,h);c.fill();
-    }
-    const road=c.createLinearGradient(0,209,0,h);road.addColorStop(0,'#545164');road.addColorStop(.35,'#323241');road.addColorStop(1,'#111424');c.fillStyle=road;c.fillRect(0,213,w,167);
-    const ribbon=(d:number,col:string,weight:number)=>{
-      c.beginPath();c.moveTo(523,209+d*.007);c.bezierCurveTo(614,217+d*.024,525,232+d*.072,409,243+d*.094);
-      c.bezierCurveTo(272,262+d*.15,167+d*.16,276+d*.28,-60+d*.71,386+d*.60);c.strokeStyle=col;c.lineWidth=weight;c.stroke();
-    };
-    for(let i=0;i<31;i++){const t=i/30;ribbon(-57+i*2.9,`rgba(239,${Math.floor(42+t*84)},${Math.floor(76+t*72)},${.08+.42*Math.sin(Math.PI*t)})`,1+i%3);}
-    ribbon(-48,'#e53e69',2.2);ribbon(-44,'#ffd9a1',1.25);ribbon(-31,'#f6607d',1.55);ribbon(17,'#a9b5ed',1.2);
-    for(let i=0;i<45;i++){const x=i*18,s=.2+.8*Math.abs(x-522)/522;c.strokeStyle='#252934';c.lineWidth=.25+s;c.beginPath();c.moveTo(x,216);c.lineTo(x,214-s*14);c.stroke();c.fillStyle='#ffddab';c.fillRect(x-1,213-s*14,2+s,1);}
-  });return new THREE.MeshBasicMaterial({map,toneMapped:false});
-}
-
 function studioLettering(title:string,kicker:string,light='#fff2dd',bg='#211e23'){
   const map=painted(1024,228,c=>{
     c.fillStyle=bg;c.fillRect(0,0,1024,228);c.fillStyle=light;
@@ -70,32 +47,36 @@ export function techGallery(room:RoomScene,m:Materials,stone:THREE.Material,end:
     const bounds=new THREE.Box3().setFromObject(obj);const h=bounds.max.y-bounds.min.y;
     obj.position.set(x,y-bounds.min.y,z);g.add(obj);room.anchors.push({id,label:labels[id],object:obj,position:v(x,y+h*.60,z)});return obj;
   }
-  const bayZ=end-.235;
-  // Acoustic wings, fluted backing and a recessed warm surround to the central television.
+  // A pair of presentation bays leaves the full four-metre entrance free.
+  const bayZ=end-.394;
   for(const s of [-1,1]){
-    const x=s*3.92;
+    const x=s*3.96;
     box(x,1.96,bayZ+.104,3.54,3.53,.145,graphite);
     for(let i=0;i<40;i++)box(x-1.64+i*.084,1.96,bayZ+.010,.037,3.38,.074,i%5===0?oak:walnut);
-    box(x,2.05,bayZ-.043,3.03,1.63,.068,graphite);
-    sheet(x,2.05,bayZ-.081,2.98,1.574,s<0?circuitPrint():acousticPanel());
-    sheet(x,3.27,bayZ-.060,3.10,.64,s<0?studioLettering('Gaming','LG ULTRAGEAR   /   NINTENDO','#ffdfdd'):studioLettering('Audio','SONY   /   JBL','#f1e6cb','#202929'));
-    box(x,1.19,bayZ-.026,3.11,.025,.085,s<0?red:warm);
-    box(x,.65,bayZ-.13,3.16,.33,.41,graphite);
-    for(let f=0;f<3;f++){const dx=x+(f-1)*1.02;box(dx,.655,bayZ-.347,.994,.265,.022,walnut);box(dx,.73,bayZ-.361,.142,.014,.017,bronze);}
-    box(x,.835,bayZ-.13,3.24,.037,.46,stone);block(x,bayZ-.13,3.24,.46);
+    for(const dx of [-1.72,1.72])box(x+dx,1.98,bayZ-.018,.024,3.37,.031,warm);
+    if(s<0){
+      sheet(x,3.32,bayZ-.067,3.16,.63,studioLettering('Heimkino','VISION 65″   /   STUDIO TOWER','#f8edde','#272828'));
+      const tvZ=end-.83;
+      box(x,.122,tvZ,3.32,.22,.71,graphite);box(x,.393,tvZ,3.39,.36,.78,walnut);
+      box(x,.59,tvZ,3.48,.038,.82,stone);box(x,.585,tvZ-.419,3.42,.014,.014,warm);block(x,tvZ,3.48,.82);
+      for(const d of [-.97,0,.97]){
+        box(x+d,.393,tvZ-.404,.947,.281,.018,graphite);
+        for(let n=0;n<11;n++)box(x+d-.417+n*.082,.394,tvZ-.420,.019,.255,.016,walnut);
+      }
+      box(x,.88,tvZ+.018,1.77,.53,.49,graphite);box(x,1.152,tvZ+.018,1.82,.024,.52,rim);
+      hero('otto-tv',x,1.164,tvZ-.03,Math.PI,1.05);shopLabel(g,labels['otto-tv'],'OLED-Fernseher',x,1.014,tvZ-.238,.58,Math.PI,'otto-tv',true);
+      for(const side of [-1,1])hero('otto-speaker',x+side*1.37,.609,tvZ-.05,Math.PI-side*.11,1.10);
+      shopLabel(g,labels['otto-speaker'],'Hi-Fi',x+1.37,.393,tvZ-.44,.53,Math.PI,'otto-speaker',true);
+    }else{
+      box(x,2.05,bayZ-.043,3.03,1.63,.068,graphite);
+      sheet(x,2.05,bayZ-.081,2.98,1.574,acousticPanel());
+      sheet(x,3.27,bayZ-.060,3.10,.64,studioLettering('Audio','SONY   /   JBL','#f1e6cb','#202929'));
+      box(x,1.19,bayZ-.026,3.11,.025,.085,warm);
+      box(x,.65,bayZ-.13,3.16,.33,.41,graphite);
+      for(let f=0;f<3;f++){const dx=x+(f-1)*1.02;box(dx,.655,bayZ-.347,.994,.265,.022,walnut);box(dx,.73,bayZ-.361,.142,.014,.017,bronze);}
+      box(x,.835,bayZ-.13,3.24,.037,.46,stone);block(x,bayZ-.13,3.24,.46);
+    }
   }
-  box(0,1.96,bayZ+.085,3.92,3.59,.18,felt);
-  for(const s of [-1,1]){box(s*1.82,1.98,bayZ-.018,.024,3.37,.031,warm);box(s*1.86,1.98,bayZ-.014,.030,3.38,.041,bronze);}
-  sheet(0,3.32,bayZ-.017,3.36,.63,studioLettering('Heimkino','VISION 65″   /   STUDIO TOWER','#f8edde','#272828'));
-  const tvZ=end-.594;
-  box(0,.122,tvZ,3.39,.22,.71,graphite);box(0,.393,tvZ,3.52,.36,.78,walnut);box(0,.59,tvZ,3.59,.038,.82,stone);
-  box(0,.585,tvZ-.419,3.50,.014,.014,warm);block(0,tvZ,3.59,.82);
-  for(const x of [-.97,0,.97]){box(x,.393,tvZ-.404,.947,.281,.018,graphite);for(let n=0;n<11;n++)box(x-.417+n*.082,.394,tvZ-.420,.019,.255,.016,walnut);}
-  // Riser supports the factory stand at standing viewing height.
-  box(0,.88,tvZ+.018,1.77,.53,.49,graphite);box(0,1.152,tvZ+.018,1.82,.024,.52,rim);
-  hero('otto-tv',0,1.164,tvZ-.03,Math.PI,1.05);shopLabel(g,labels['otto-tv'],'OLED-Fernseher',0,1.014,tvZ-.238,.58,Math.PI,'otto-tv',true);
-  for(const s of [-1,1])hero('otto-speaker',s*1.37,.609,tvZ-.05,Math.PI-s*.11,1.10);
-  shopLabel(g,labels['otto-speaker'],'Hi-Fi',1.37,.393,tvZ-.44,.53,Math.PI,'otto-speaker',true);
   // Profiled ceiling frames and low-glare strips mark the two listening and gaming bays.
   for(const s of [-1,1]){
     const x=s*2.85,z=front+3.32,accent=s<0?red:cool;

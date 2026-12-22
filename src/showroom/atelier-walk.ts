@@ -1,4 +1,4 @@
-import { electronicsEnd } from './store-plan';
+import { electronicsEnd, gamingEnd, gamingDoorHalfWidth, gamingWallDepth } from './store-plan';
 import type { Box2 } from 'three';
 
 export const thresholdZ = 4.3;
@@ -26,10 +26,18 @@ export function atelierCanStand(x: number, z: number, obstacles: Box2[], opening
   if (zone === 'dealership') {
     if (x < dealerBounds.minX + radius || z < dealerBounds.minZ + radius || z > dealerBounds.maxZ - radius) return false;
   } else {
-    if (z < -4.25 + radius || z > electronicsEnd - radius) return false;
+    if (z < -4.25 + radius || z > gamingEnd - radius) return false;
     if (zone === 'coffee' ? Math.abs(x) > 5 - radius : x > 6 - radius) return false;
+    if (zone === 'electronics') {
+      if (z > electronicsEnd && x < -6+radius) return false;
+      // Circle against the two solid pieces of the 30 cm partition. The jamb
+      // corners remain round as the visitor enters the four-metre aperture.
+      const dx=Math.max(0,gamingDoorHalfWidth-Math.abs(x));
+      const dz=Math.max(0,Math.abs(z-electronicsEnd)-gamingWallDepth/2);
+      if(dx*dx+dz*dz < radius*radius-1e-10)return false;
+    }
     if (Math.abs(z - thresholdZ) <= radius + .09 && Math.abs(x) + radius >= opening * doorHalfWidth) return false;
   }
-  if (Math.abs(x - dealerGate.x) <= radius + .09 && Math.abs(z - dealerGate.z) + radius >= dealerOpening * doorHalfWidth) return false;
+  if (z <= dealerBounds.maxZ && Math.abs(x - dealerGate.x) <= radius + .09 && Math.abs(z - dealerGate.z) + radius >= dealerOpening * doorHalfWidth) return false;
   return !obstacles.some(r => x >= r.min.x && x <= r.max.x && z >= r.min.y && z <= r.max.y);
 }

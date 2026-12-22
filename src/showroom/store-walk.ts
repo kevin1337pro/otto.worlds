@@ -1,4 +1,4 @@
-import { electronicsEnd, entranceHalfWidth, shopDepth, shopHalfWidth, southShops, southWall, type SouthShop } from './store-plan';
+import { gamingEnd, entranceHalfWidth, shopDepth, shopHalfWidth, southShops, southWall, type SouthShop } from './store-plan';
 import type { Box2 } from 'three';
 import { atelierCanStand, atelierZone, dealerGate, type AtelierZone } from './atelier-walk';
 
@@ -13,6 +13,7 @@ export const views: Record<StoreZone, [number,number,number,number,number]> = {
   kitchen:[21.1,14.06,21.1,10.65,1.21], electronics:[1.75,5.9,1.75,13.8,1.05],
   coffee:[.45,2.75,.15,-1,1.3], dealership:[-9.15,16.4,-16,16.85,1.1],
 };
+export const gamingView:typeof views.atrium = [0,26.67,0,36.1,1.33];
 export const techGalleryView:typeof views.atrium = [0,16.98,0,25.44,1.45];
 export const doorView:typeof views.atrium = [dealerGate.x+2.08,dealerGate.z,-7,dealerGate.z,2.42];
 export const liftView:typeof views.atrium = [-12.05,17.95,-16.65,22.65,1.18];
@@ -25,7 +26,7 @@ export function zoneAt(x:number,z:number): StoreZone {
 
 export function walkable(x:number,z:number,blocks:Box2[],door=1,dealer=1) {
   // 22 cm body clearance. The same apertures are cut out of the interior walls.
-  if (x<4.76) return atelierCanStand(x,z,blocks,door,dealer);
+  if (x<4.76 || (x<6 && z>=southWall)) return atelierCanStand(x,z,blocks,door,dealer);
   const shopDist=Math.abs(x-(x<17?southShops.tools:southShops.perfume));
   const within = (shopDist<=shopHalfWidth-.22 && z>=southWall+.22 && z<=southWall+shopDepth-.22)
     || (shopDist<=entranceHalfWidth-.22 && z>=18.06 && z<=southWall+.23)
@@ -34,7 +35,7 @@ export function walkable(x:number,z:number,blocks:Box2[],door=1,dealer=1) {
     || (x>=12.62 && x<=21.38 && z>=-4.95 && z<=-4.44)
     || (x<=6.24 && z>=.48 && z<=3.02)
     || (x<=6.24 && z>=8.43 && z<=11.57)
-    || (x<=5.78 && z>=4.62 && z<=electronicsEnd-.22)
+    || (x<=5.78 && z>=4.62 && z<southWall)
     || (x<=4.78 && z>=-4.02 && z<=3.98);
   return within && !blocks.some(b=>x>=b.min.x && x<=b.max.x && z>=b.min.y && z<=b.max.y);
 }
@@ -60,7 +61,7 @@ export function routeBetween(from:Point,to:Point,blocks:Box2[]): Point[] {
 
 function findPath(from:Point,to:Point,blocks:Box2[],gap:number):Point[]{
   if(clear(from,to,blocks,gap))return [to];
-  const step=.30,cols=185,rows=Math.ceil((southWall+shopDepth+16)/step);
+  const step=.30,cols=185,rows=Math.ceil((Math.max(southWall+shopDepth,gamingEnd)+16)/step);
   const point=(id:number):Point=>[(id%cols)*step-27,Math.floor(id/cols)*step-15];
   const index=([x,z]:Point)=>Math.round((z+15)/step)*cols+Math.round((x+27)/step);
   const queue=new Int32Array(cols*rows),back=new Int32Array(cols*rows).fill(-1);

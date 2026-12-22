@@ -45,6 +45,7 @@ test('the store light volume contains directional light below fixtures and no am
   const coffee = at(0, 2.5, .37);
   assert.ok(data[coffee + 1] > 170);
   assert.ok(data[coffee + 3] > 120);
+  assert.ok(data[at(0, 1.65, 34.58)+3]>75, 'case lighting reaches the back of the gaming wing');
   assert.equal(data[at(-24, 7, -13) + 3], 0);
   map.dispose();
 });

@@ -357,7 +357,8 @@ export function buildArchitecture():THREE.Group {
     group.userData.dimSign=evening||candle;
     group.userData.signLight?.(evening||candle);
   };
-  plane(17,4.33,33.2,54,18.3,exterior,Math.PI);
+  // Place the city beyond the far wall of the gaming wing.
+  plane(17,5.6,41.6,84,28.46,exterior,Math.PI);
   new THREE.TextureLoader().load('/images/otto-skyline.webp',map=>{
     map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;exterior.map=map;exterior.color.set(outside);exterior.needsUpdate=true;
     assetChanged(group);

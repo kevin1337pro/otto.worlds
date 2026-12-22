@@ -1,13 +1,16 @@
+import { games } from './gaming';
 import { byId, departmentOf, inventory, machineIds, type StoreItem } from './store';
 
 // Prefer the same use case across showrooms. Fill spare places from the
 // department only where there are too few close alternatives.
+const gameIds:string[] = games.map(game=>game.id);
 const families = [
   { title: 'Weitere Kaffeemaschinen', ids: [...machineIds] },
   { title: 'Für die Kaffeebar', ids: ['kitchen-kettle', 'buono', 'v60-dripper', 'chemex'] },
   { title: 'Weitere Küchengeräte', ids: ['kitchen-artisan-red', 'kitchen-artisan', 'kitchen-toaster', 'kitchen-kettle'] },
   { title: 'Mehr für deinen Sound', ids: ['speaker', 'otto-speaker', 'headphones', 'otto-tv'], match: ['speaker','otto-speaker','headphones'] },
   { title: 'Für dein Heimkino', ids: ['otto-tv', 'otto-speaker', 'speaker', 'console'], match:['otto-tv'] },
+  { title: 'Passend zu Call of Duty', ids: [...gameIds, 'headphones'], match: gameIds },
   { title: 'Für dein Gaming-Setup', ids: ['console', 'monitor', 'headphones', 'stream-deck-mini'], match:['console','monitor','stream-deck-mini'] },
   { title: 'Für deinen Schreibtisch', ids: ['mouse', 'keyboard', 'brio-100', 'monitor', 't7-shield', 'stream-deck-mini'] },
   { title: 'Für dein Wohnzimmer', ids: ['otto-sofa', 'otto-chair', 'otto-table', 'otto-lamp'] },

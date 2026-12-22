@@ -5,25 +5,28 @@ import { setLoftLight } from './otto-loft';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { angularGap, approachHeading, pathHeading, WalkingVelocity } from './store-motion';
 import type { LightScene } from './atrium-lighting';
-import { southShops,southWall } from './store-plan';
+import { electronicsEnd, southShops, southWall } from './store-plan';
 import { storeCamera } from './store-shading';
 import { polishedFloor, pixelDimensions } from './store-optics';
 import { buildStore } from './store-scene';
 import { dealerGate, doorOpening, thresholdZ } from './atelier-walk';
 import { rexCamera } from './rex-camera';
-import { walkable, routeBetween, zoneAt, views, doorView, techGalleryView, liftView, type Point, type StoreZone } from './store-walk';
+import { walkable, routeBetween, zoneAt, views, doorView, gamingView, techGalleryView, liftView, type Point, type StoreZone } from './store-walk';
 import type { ProductAnchor } from './scene';
 import { byId } from '../data/store';
 import './otto-viewer-hotspots.css';
 
+type Destination = StoreZone | 'gaming';
+const destinations = {...views,gaming:gamingView};
+const entrances = { gaming:gamingView, tech:techGalleryView, lift:liftView, gate:doorView };
 type View = 'walk' | 'orbit' | 'rex';
 type Direction = 'forward' | 'backward' | 'left' | 'right';
 interface StoreOptions {
   onSelect:(id:string)=>void;
   start:StoreZone;
-  entrance?:'lift'|'gate'|'tech';
+  entrance?:'lift'|'gate'|'tech'|'gaming';
   onPosition:(x:number,z:number,yaw:number,zone:StoreZone)=>void;
-  onGuide:(destination:StoreZone|'floor'|undefined,metres:number)=>void;
+  onGuide:(destination:Destination|'floor'|undefined,metres:number)=>void;
   onRex?:(x:number,z:number,visible:boolean)=>void;
   onResolution?:(ultra:boolean)=>void;
   onReady?:()=>void;
@@ -193,7 +196,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   let current=options.start;
   let opening=0, dealerOpening=0;
   let route:Point[]=[];
-  let destination:StoreZone|'floor'|undefined;
+  let destination:Destination|'floor'|undefined;
   let savedPose:{pos:THREE.Vector3;rot:THREE.Euler}|undefined;
   const targetRing=new THREE.Mesh(new THREE.RingGeometry(.19,.235,48),new THREE.MeshBasicMaterial({color:'#e80023',side:THREE.DoubleSide,toneMapped:false}));
   targetRing.rotation.x=-Math.PI/2;targetRing.visible=false;scene.add(targetRing);
@@ -266,7 +269,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     guideSpeed=0;finalLook=undefined;
     route=[];destination=undefined;targetRing.visible=false;options.onGuide(undefined,0);
   }
-  function guide(to:Point,label:StoreZone|'floor'){
+  function guide(to:Point,label:Destination|'floor'){
     if(mode!=='walk')return;
     const steps=routeBetween([camera.position.x,camera.position.z],to,room.collisions);
     if(!steps.length)return;
@@ -277,8 +280,8 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     canvas.focus({preventScroll:true});
     requestFrame();
   }
-  function walkTo(zone:StoreZone){
-    const [x,z]=views[zone];
+  function walkTo(zone:Destination){
+    const [x,z]=destinations[zone];
     guide([x,z],zone);
   }
   function advance(dt:number){
@@ -317,7 +320,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
       if(!route.length){
         if(destination==='floor')cancelRoute();
         else{
-          const [, ,cx,cz,cy]=views[destination];
+          const [, ,cx,cz,cy]=destinations[destination];
           finalLook={yaw:Math.atan2(tx-cx,tz-cz),pitch:Math.atan2(cy-eyeHeight,Math.hypot(tx-cx,tz-cz))};
           targetRing.visible=false;
           options.onGuide(undefined,0);
@@ -465,7 +468,8 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     camera.lookAt(tx,ty,tz);
   }
   function overview(){
-    const [x,z,tx,tz,ty]=views[current];
+    const gaming=current==='electronics' && camera.position.z>=electronicsEnd;
+    const [x,z,tx,tz,ty]=gaming?gamingView:views[current];
     const height=current==='atrium'||current==='kitchen'?4.26:2.63;
     camera.position.set(x,height,z);
     orbit.target.set(tx,ty,tz);
@@ -475,7 +479,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     const elevation=current==='atrium'?.47:Math.asin(Math.min(.97,(height+.69-ty)/radius));
     orbit.minAzimuthAngle=bearing-.35;orbit.maxAzimuthAngle=bearing+.35;
     orbit.minPolarAngle=Math.PI/2-elevation;orbit.maxPolarAngle=Math.PI/2-.05;
-    orbit.minDistance=radius*.53; orbit.maxDistance=radius*1.04;
+    orbit.minDistance=radius*(gaming?.68:.53); orbit.maxDistance=radius*1.04;
     orbit.update();
   }
   function reset(){
@@ -486,7 +490,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     if(mode==='rex')follow?.reset();
     else if(mode==='walk'){
       current=options.start;
-      setPose(options.entrance==='tech'?techGalleryView:options.entrance==='lift'?liftView:options.entrance==='gate'?doorView:views[current]);
+      setPose(options.entrance?entrances[options.entrance]:views[current]);
     }else overview();
     lastVisibilityCheck=-Infinity;
     requestFrame();
@@ -551,7 +555,8 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     const fit = Math.max(size.y, Math.hypot(size.x, size.z) / camera.aspect);
     const radius = THREE.MathUtils.clamp(fit * .54 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + .5, 1.4, 4.6);
     // Inspect from the visitor's side when possible, preferring a clear, reachable patch of floor.
-    const bearing = Math.atan2(camera.position.x - center.x, camera.position.z - center.z);
+    const bearing = id.startsWith('cod-') ? anchor.object.rotation.y :
+      Math.atan2(camera.position.x - center.x, camera.position.z - center.z);
     const candidate = new THREE.Vector3();
     const position = camera.position.clone();
     let found = false;
@@ -630,6 +635,12 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   }, { signal });
 
   function walkFov(){
+    // The first row of seats is close to the entrance. Widen smoothly while passing through it.
+    if(mode==='walk' && Math.abs(camera.position.x)<6 && camera.position.z>electronicsEnd-2.5){
+      const blend=1-THREE.MathUtils.smootherstep(Math.abs(camera.position.z-gamingView[1]),.5,3.18);
+      const normal=camera.aspect<.85?76:camera.aspect<1.32?69:56;
+      return THREE.MathUtils.lerp(normal,THREE.MathUtils.clamp(2*Math.atan(.97/camera.aspect)*180/Math.PI,normal,107),blend);
+    }
     if(camera.aspect>=.85)return camera.aspect<1.32?69:56;
     if(mode!=='walk')return 76;
     const distance=Math.hypot(camera.position.x-southShops.tools,camera.position.z-southWall-.38);

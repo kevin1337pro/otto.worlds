@@ -5,7 +5,7 @@ import { candleLocations, type LightScene } from './atrium-lighting';
 
 // Three samples per metre, shared across the entire building. RGB stores the
 // dominant incoming light vector. Alpha stores irradiance, compressed to 8 bits.
-const density=3, width=171, height=27, depth=144;
+const density=3, width=171, height=27, depth=168;
 const offsetX=28, offsetZ=16;
 
 export function makeLightVolume(candle=false) {
@@ -141,6 +141,18 @@ export function makeLightVolume(candle=false) {
     fixture(2.37*side,2.16,21.09,1.41,2.52,1,true);
     fixture(1.81*side,2.53,25.06,.83,2.80,1,true);
   }
+  // Diffusers on the two trusses, case pin spots and low reflected LED light.
+  for(const s of [-1,1]){
+    for(const z of [27.64,29.49,31.17,32.75,35.22,37.14]){
+      fixture(s*3.25,3.74,z,3.68,4.08,1.38);
+      fixture(s*5.48,2.20,z,.74,2.72,1,true);
+      fixture(s*1.43,.19,z,.23,1.62,1,true);
+    }
+    fixture(s*3.33,1.54,31.08,.72,2.51,1,true);
+    for(const x of [2.55,4.13])fixture(s*x,1.50,29.64,.89,2.34,1,true);
+    fixture(s*1.87,2.69,26.16,.65,2.24,1,true);
+  }
+  for(const x of [-2.26,0,2.26])fixture(x,3.48,34.06,5.1,3.87,1.86);
   for(const x of [12.73,20.84])for(const z of [-13,-11.16,-9.22,-7.3])fixture(x,4.48,z,4.64,5.3,1.9);
   fixture(14.43,3.12,-11.61,4.5,3.6,.8);
   for(const x of [-23,-18,-13,-8.5])for(const z of [8.8,13.3,17.8,22.3])fixture(x,5.26,z,10,6.1);
@@ -232,6 +244,9 @@ export function addShopLights(group:T.Group, items:ReadonlyArray<{object:T.Group
             float tech=smoothstep(4.3,5.4,retailPosition.z)*(1.-smoothstep(5.83,6.18,abs(retailPosition.x)));
             tint=mix(tint,vec3(1.,.904,.834),studio);
             tint=mix(tint,vec3(.887,.937,1.),tech*.91);
+            float arena=tech*smoothstep(26.,27.3,retailPosition.z)*smoothstep(.76,3.1,abs(retailPosition.x));
+            vec3 team=mix(vec3(.22,.80,1.),vec3(1.,.47,.14),step(0.,retailPosition.x));
+            tint=mix(tint,team,arena*.68);
             irradiance+=PI*tint*energy*(.18+.82*facing);
             #ifdef DISPLAY_PRODUCT
               // A broad fill and a cool reflected edge pick out dark grips,

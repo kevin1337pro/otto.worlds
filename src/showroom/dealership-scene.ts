@@ -157,11 +157,12 @@ export function buildDealership(model: THREE.Group, lift: THREE.Group | null): R
     box(x,height/2,south-.035,.072,height,.15,aluminum);
   }
   for(const y of [.41,3.86,height-.4]) box(cx,y,south-.035,width,.068,.14,aluminum);
-  panel(cx,.0,south+3.0,width+14,6.2,white,0,-quarterTurn);
-  box(cx,.26,south+4.6,width+11,.52,.72,plaster);
-  box(cx,.57,south+4.6,width+11,.26,.65,finish('#7b8c78'));
+  // The garden and terrace end at the west wall of the gaming wing.
+  panel(cx-7.15,.0,south+3.0,width+14,6.2,white,0,-quarterTurn);
+  box(cx-5.65,.26,south+4.6,width+11,.52,.72,plaster);
+  box(cx-5.65,.57,south+4.6,width+11,.26,.65,finish('#7b8c78'));
   const backdrop=new THREE.MeshBasicMaterial({map:gardenView(),toneMapped:false,fog:false});
-  panel(cx,4,south+11,width+51,13,backdrop,Math.PI);
+  panel(cx,4,south+14.2,width+51,16,backdrop,Math.PI);
   // Timber returns around a dark standing-seam product wall.
   box(west+.056,2.67,cz,.105,5.25,depth-.3,timber);
   for(const direction of [-1,1]) {
