@@ -8,14 +8,20 @@ import { makeMaterials } from './materials';
 import { buildArchitecture } from './flagship-architecture';
 import { storeDisplays } from './store-displays';
 import { loadRexAsset, attachRex } from './rex';
+import { chainsaws } from '../data/boutiques';
+import { stihlModel } from './stihl-models';
 import { southShop } from './south-shops';
-import { treeSite, southShops } from './store-plan';
+import { treeSite, southShops, electronicsEnd } from './store-plan';
 import { christmasTree } from './christmas-tree';
 import { dressStore } from './festive-decor';
 import { loftOrigin } from './store-walk';
 
 export async function buildStore(){
-  const [models,rexAsset]=await Promise.all([loadAtelierModels(),loadRexAsset()]);
+  const sawModels=chainsaws.map(async ({id})=>{
+    try{return await stihlModel(id,false);}
+    catch(error){console.warn('Ersatzansicht für '+id,error);return null;}
+  });
+  const [models,rexAsset,saws]=await Promise.all([loadAtelierModels(),loadRexAsset(),Promise.all(sawModels)]);
   const materials=makeMaterials();
   const core=buildConnectedAtelier(materials,...models);
   const loft=buildOttoLoft();
@@ -26,7 +32,7 @@ export async function buildStore(){
   const gallery=storeDisplays(materials);
   const group=new T.Group<T.Object3DEventMap & {assetsready:{}}>();
   const architecture=buildArchitecture();
-  const tools=southShop('tools',materials),perfume=southShop('perfume',materials);
+  const tools=southShop('tools',materials,saws),perfume=southShop('perfume',materials);
   const fir=christmasTree();
   fir.position.set(treeSite.x,0,treeSite.z);
   // Rounded collision footprint, including visitor clearance and wrapped gifts.
@@ -37,7 +43,7 @@ export async function buildStore(){
   dressStore(group,core.atelier!,loft.group,tools.group,perfume.group);
   // Interior ceilings stop the glazed atrium's sun shadows at the department walls.
   const ceiling=new T.MeshBasicMaterial({side:T.DoubleSide,shadowSide:T.DoubleSide,colorWrite:false,depthWrite:false});
-  for(const [x,z,y,w,d] of [[0,11.3,4.14,12,14],[0,0,4.14,10,8.6],[17,-9.72,4.68,13,10]]){
+  for(const [x,z,y,w,d] of [[0,(4.3+electronicsEnd)/2,4.14,12,electronicsEnd-4.3],[0,0,4.14,10,8.6],[17,-9.72,4.68,13,10]]){
     const shade=new T.Mesh(new T.PlaneGeometry(w,d),ceiling);
     shade.position.set(x,y,z);shade.rotation.x=-Math.PI/2;shade.castShadow=true;
     shade.raycast=()=>{};group.add(shade);
@@ -49,9 +55,10 @@ export async function buildStore(){
   const rex=attachRex(rexAsset,collisions);
   if(rex)group.add(rex.group);
   group.updateMatrixWorld(true);
-  const localLights=addShopLights(group);
+  const anchors=sections.flatMap(s=>s.anchors);
+  const localLights=addShopLights(group,anchors);
   function assetReady(){ group.dispatchEvent({type:'assetsready'}); }
-  for(const child of [loft.group,gallery.group]){
+  for(const child of [loft.group,gallery.group,tools.group,perfume.group]){
     (child as T.Group<T.Object3DEventMap & {assetsready:{}}>).addEventListener('assetsready',assetReady);
   }
   const {door,dealerDoor,dealership,coffee,electronics}=core.atelier!;
@@ -100,5 +107,5 @@ export async function buildStore(){
     localLights.update(seconds);
   }
   return {group,loft,setLight,updateCandles,rex,dispose(){rex?.dispose();localLights.dispose();},door,dealerDoor,cull,collisions,
-    anchors:sections.flatMap(s=>s.anchors)};
+    anchors};
 }

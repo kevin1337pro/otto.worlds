@@ -224,6 +224,7 @@ export function dressStore(group:T.Group,atelier:NonNullable<RoomScene['atelier'
 
   const technology=decorations(atelier.electronics,mats,6014);
   for(const [a,b] of [[-5.58,-1.88],[-1.88,1.88],[1.88,5.58]])technology.swag(v(a,3.92,18.14),v(b,3.92,18.14),.21,v(0,0,-1),.12,1);
+  for(const x of [-5.76,5.76])technology.swag(v(x,3.54,19.65),v(x,3.54,24.65),.23,v(-Math.sign(x),0,0),.104,1);
   technology.wreath(v(5.89,2.14,15.77),v(-1,0,0),.40);technology.finish();
 
   const cars=decorations(atelier.dealership,mats,7115);
@@ -236,7 +237,7 @@ export function dressStore(group:T.Group,atelier:NonNullable<RoomScene['atelier'
 
   for(const [shop,index] of [[tools,0],[perfume,1]] as const){
     const store=decorations(shop,mats,9200+index*915);
-    for(const [a,b] of [[-4.36,-.03],[-.03,4.36]])store.swag(v(a,4.11,7.73),v(b,4.11,7.73),.21,v(0,0,-1),.124,1);
+    for(const [a,b] of [[-4.36,-.03],[-.03,4.36]])store.swag(v(a,4.11,11.73),v(b,4.11,11.73),.21,v(0,0,-1),.124,1);
     // Dress both glazed shopfronts beside the entrance; keep the lintel lettering free.
     for(const side of [-1,1])store.swag(v(side*2.35,3.61,-.19),v(side*4.19,3.61,-.19),.17,v(0,0,-1),.105,1);
     const side=index?1:-1;store.wreath(v(4.34*side,3.53,3.94),v(-side,0,0),.37,index?color('#bfa05b'):velvet);

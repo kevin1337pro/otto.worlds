@@ -22,8 +22,8 @@ const areas = {
     intro:'Entdecke den Weihnachtsbaum und finde Geschenke in sieben Abteilungen.',
     image:'/images/christmas-atrium.jpg',alt:'Weihnachtsbaum mit goldenen Lichterketten und Geschenken unter dem Glasdach von OTTO World',shelf:'im Atrium'},
   tools: {title:'Werkzeug',symbol:'Hammer',heading:'Werkzeugladen',
-    intro:'Vergleiche Akkuschrauber, Stichsäge und Schleifer an der Werkbank.',
-    image:'/images/tools.jpg',alt:'Werkbänke und Werkzeugwand in der Werkzeugabteilung',shelf:'im Werkzeugladen'},
+    intro:'Vergleiche zwei STIHL Motorsägen und entdecke die Werkbänke von Bosch und Stanley.',
+    image:'/images/tools.jpg',alt:'STIHL Motorsägen mit zwei Schienenlängen vor einer Werkstatt',shelf:'im Werkzeugladen'},
   perfume: {title:'Parfümerie',symbol:'SprayCan',heading:'Parfümerie',
     intro:'Erkunde die Flakons von Lancôme, Givenchy, Davidoff und Montblanc und entdecke ihre Duftnoten.',
     image:'/images/perfume.jpg',alt:'Duftflakons auf beleuchteten Theken in der Parfümerie',shelf:'in der Parfümerie'},
@@ -34,8 +34,8 @@ const areas = {
     intro:'Von der Küchenmaschine bis zum Siebträger. Sieh dir die Geräte von allen Seiten an und vergleiche sie am Küchentresen.',
     image:'/images/kitchen-view.webp',alt:'Küchenstudio mit KitchenAid, De’Longhi und Smeg',shelf:'in der Küche'},
   electronics: { title: 'Technik', symbol: 'Headphones', heading: 'Technikwelt',
-    intro: 'Probiere den Blick vom Gamingplatz aus und entdecke Kopfhörer, Konsolen und Zubehör.',
-    image: '/images/elektronikmarkt.webp', alt: 'Verkaufsregale und Vorführgeräte im Elektronikmarkt', shelf: 'aus der Technikwelt' },
+    intro: 'Teste den Gamingplatz und entdecke Kopfhörer, Konsolen und die neue Heimkinowand.',
+    image: '/images/technikgalerie.jpg', alt: 'Gaming- und Audioinseln vor der großen Heimkinowand', shelf: 'aus der Technikwelt' },
   coffee: { title: 'Kaffeebar', symbol: 'Coffee', heading: 'Kaffeebar',
     intro: 'Erkunde die Kaffeebar und zerlege die Moka Express im interaktiven 3D-Modell.',
     image: '/images/slow-coffee.webp', alt: 'Walnusstheke und Verkostungsinsel der Kaffeebar', shelf: 'an der Kaffeebar' },
@@ -61,7 +61,7 @@ ${shopHeader(`<form role="search" class="store-search">
     <div class="world-intro">${icon('Box', 18)} Virtueller Store</div>
     <h1 id="room-heading"></h1><p class="world-description"></p>
     <div class="tour-entry"><button class="primary" data-tour>${icon('Footprints', 21)} In 3D betreten</button>
-    <button data-lift hidden>Zur Arbeitsbühne</button></div>
+    <button data-lift hidden>Zur Arbeitsbühne</button><button data-tech hidden>Zum Heimkino</button></div>
   </div>
   <div class="world-controls">
     <div class="world-tabs" role="group" aria-label="Raumvorschau wählen">
@@ -136,8 +136,9 @@ const previewPins:Partial<Record<World,Record<string,number[]>>>={
   // Preview pins refer to the product centres in the matching room photograph.
   atrium:{headphones:[27.2,69.1],speaker:[31.1,71.1],console:[35.8,69.8],'otto-sofa':[49,69],
     'kitchen-artisan-red':[73.3,70.2],'kitchen-dedica':[82.4,71.1],'kitchen-kettle':[91.7,69.4]},
-  tools:{'tool-saw':[19.6,56.6],'tool-measure':[31.3,54.2],'tool-sander':[68.7,54.1],'tool-drill':[80.4,57.4]},
-  perfume:{'perfume-rose':[19.6,56.4],'perfume-fresh':[31.3,53.8],'perfume-night':[68.7,54.1],'perfume-amber':[80.4,56.2]},
+  tools:{'stihl-63':[27.7,55],'stihl-50':[72.3,55]},
+  perfume:{'perfume-rose':[38.8,53.9],'perfume-fresh':[43,50.4],'perfume-night':[57,50.4],'perfume-amber':[61.2,53.9]},
+  electronics:{headphones:[26,56],console:[77,58],monitor:[87,53]},
   kitchen:{'kitchen-artisan':[46,55],'kitchen-dedica':[59.8,58],'kitchen-kettle':[73,61],'kitchen-toaster':[88,65]}
 };
 function areaItems(zone:World) {
@@ -155,8 +156,9 @@ function showLanding(selected:World) {
   root.querySelector('#room-heading')!.textContent=area.heading;
   root.querySelector('.world-description')!.textContent=area.intro;
   root.querySelector<HTMLElement>('[data-lift]')!.hidden = selected !== 'dealership';
+  root.querySelector<HTMLElement>('[data-tech]')!.hidden = selected !== 'electronics';
   const pins = areaItems(selected).map(p => {
-    const pin=previewPins[selected]?.[p.id] ?? (selected!=='atrium'&&'pin' in p&& !('preview' in p) ? p.pin:undefined);
+    const pin=previewPins[selected]?.[p.id] ?? (!previewPins[selected]&&'pin' in p&& !('preview' in p) ? p.pin:undefined);
     if(!pin)return '';
     const [x,y]=pin;
     return `<button class="world-pin" style="left:${x}%;top:${y}%" data-product="${p.id}" aria-label="${p.name} entdecken">
@@ -237,7 +239,7 @@ function updateLightChoice(){
   return mode;
 }
 lightChoice.addEventListener('change',()=>viewer?.setLight(updateLightChoice()));
-async function startTour(start:World=landing, entranceOverride?:'lift'|'gate'|'rex') {
+async function startTour(start:World=landing, entranceOverride?:'lift'|'gate'|'tech'|'rex') {
   if(tour.open)releaseViewer();
   cleanView(false);
   const generation=++viewGeneration;
@@ -442,6 +444,7 @@ root.addEventListener('click',event=>{
     b.textContent=photo?'3D-Modell':'Produktfoto';
   }
   else if(b.hasAttribute('data-lift'))void startTour('dealership','lift');
+  else if(b.hasAttribute('data-tech'))void startTour('electronics','tech');
   else if(b.hasAttribute('data-tour'))void startTour();
   else if(b.hasAttribute('data-stop')){viewer?.cancelRoute();stage.querySelector('canvas')?.focus({preventScroll:true});}
   else if(b.hasAttribute('data-rooms')){viewer?.cancelRoute();chooser.showModal();}
@@ -472,18 +475,21 @@ for(const dialog of [detail,list,chooser])dialog.addEventListener('click',event=
   const r=dialog.getBoundingClientRect();
   if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
 });
+const directTech=location.hash==='#technikgalerie';
 const directRex=location.hash==='#t-rex';
 const directLift=location.hash==='#enbergs-arbeitsbuehne';
 const directEntrance=location.hash==='#autohaus-eingang';
 const shortcut: Record<string,Exclude<World,'atrium'>>={'#werkzeugladen':'tools','#werkzeug':'tools','#parfuemerie':'perfume','#parfumerie':'perfume','#autohaus':'dealership','#elektronikmarkt':'electronics','#kaffeebar':'coffee','#kueche':'kitchen','#wohnloft':'loft'};
-showLanding(directLift||directEntrance?'dealership':shortcut[location.hash]??'atrium');
+showLanding(directTech?'electronics':directLift||directEntrance?'dealership':shortcut[location.hash]??'atrium');
 if(location.hash==='#sortiment')shop.openCatalog();
 if(shortcut[location.hash])shop.setDepartment(shortcut[location.hash]);
 const roomTour=()=>shortcut[location.hash.replace('#rundgang/','#')];
-if(location.hash.startsWith('#rundgang/') && roomTour())void startTour(roomTour());
+if(directTech)void startTour('electronics','tech');
+else if(location.hash.startsWith('#rundgang/') && roomTour())void startTour(roomTour());
 else if(directRex||directLift||directEntrance||location.hash==='#rundgang')void startTour(landing,directRex?'rex':directLift?'lift':directEntrance?'gate':undefined);
 if (location.hash === '#warenkorb') root.querySelector<HTMLButtonElement>('.header-cart')?.click();
 window.addEventListener('hashchange',()=>{
+  if(location.hash==='#technikgalerie')void startTour('electronics','tech');
   if(location.hash.startsWith('#rundgang/') && roomTour())void startTour(roomTour());
   if(shortcut[location.hash]){
     if(tour.open)tour.close();

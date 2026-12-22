@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Box2, Vector2 } from 'three';
 import { dealerGate, thresholdZ } from '../src/showroom/atelier-walk';
 import { entranceHalfWidth, shopDepth, shopHalfWidth, southShops, southWall, treeSite } from '../src/showroom/store-plan';
-import { doorView, liftView, routeBetween, views, walkable, zoneAt, type Point, type StoreZone } from '../src/showroom/store-walk';
+import { doorView, liftView, techGalleryView, routeBetween, views, walkable, zoneAt, type Point, type StoreZone } from '../src/showroom/store-walk';
 
 function box(left: number, near: number, right: number, far: number) {
   return new Box2(new Vector2(left, near), new Vector2(right, far));
@@ -20,10 +20,15 @@ const fixtures = [
   island(22.46, 2.1, 5.27, 1.53), island(23.04, 6.006, 3.62, 1.02),
   island(17,.215,5.76,2.53), island(13.45,9.94,.56,3.7), island(14.08,6.98,1.37,1.37),
   island(27.29, 6.8, 1.36, 17.35),
-  ...Object.values(southShops).flatMap(x => [-1, 1].map(side => {
-    const center = x + side * 1.74, z = southWall + 4.38;
-    return box(center - .61 - .22, z - 1.68 - .22, center + .61 + .22, z + 1.68 + .22);
-  })),
+  ...[-1,1].flatMap(side=>[
+    island(southShops.tools+side*1.81,southWall+4.92,2.19,1.64),
+    island(southShops.tools+side*1.74,southWall+8.38,1.22,3.36),
+    island(southShops.perfume+side*1.54,southWall+5.26,1.72,1.54),
+    island(southShops.perfume+side*1.45,southWall+7.89,1.57,1.24),
+    island(side*2.85,21.60,3.10,1.30),
+  ]),
+  island(-3.50,20.28,.61,.67),
+  island(southShops.perfume,southWall+10.75,3.25,.90),
   ...[[treeSite.radius + .22, 1.05], [1.05, treeSite.radius + .22], [1.78, 1.78]].map(([w, d]) =>
     box(treeSite.x - w, treeSite.z - d, treeSite.x + w, treeSite.z + d)),
 
@@ -130,4 +135,17 @@ test('navigation detours around shelving and kitchen islands and rejects obstruc
     assert.equal(walkable(...point, fixtures), false);
     assert.deepEqual(routeBetween(viewPoint(views.atrium), point, fixtures), []);
   }
+});
+
+test('guided routes reach the rear of all three extensions past their display islands',()=>{
+  const back:Point[]=[[southShops.tools,28.96],[southShops.perfume,27.54],[0,24.34]];
+  for(const [i,zone] of (['tools','perfume','electronics'] as const).entries()){
+    const destination=back[i];
+    assert.equal(zoneAt(...destination),zone);
+    assertClearRoute(viewPoint(views[zone]),destination);
+    assertClearRoute(destination,entrance);
+  }
+  assertClearRoute(entrance,viewPoint(techGalleryView));
+  for(const x of [-2.85,2.85])assert.equal(walkable(x,21.60,fixtures),false);
+  assert.equal(walkable(0,26.50,fixtures),false);
 });

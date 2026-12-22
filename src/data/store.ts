@@ -1,4 +1,4 @@
-import { toolsProducts,perfumeProducts } from './boutiques';
+import { chainsaws,toolsProducts,perfumeProducts } from './boutiques';
 import type { SouthShop } from '../showroom/store-plan';
 import { coffeeMachines } from './coffee-machines';
 import { coffeeProducts, type CoffeeProduct } from './coffee';
@@ -12,7 +12,7 @@ import { kitchenProducts, type KitchenItem } from './kitchen';
 import { ottoOffers } from './otto-offers';
 import type { AtelierZone } from '../showroom/atelier-walk';
 
-export type StoreItem = (typeof toolsProducts)[number] | (typeof perfumeProducts)[number] | (typeof coffeeMachines)[number] | CoffeeProduct | ElectronicsProduct | ShopAddition | LoftItem | KitchenItem | typeof avant423 | typeof enbergsLift;
+export type StoreItem = (typeof chainsaws)[number] | (typeof toolsProducts)[number] | (typeof perfumeProducts)[number] | (typeof coffeeMachines)[number] | CoffeeProduct | ElectronicsProduct | ShopAddition | LoftItem | KitchenItem | typeof avant423 | typeof enbergsLift;
 export type World = AtelierZone | SouthShop | 'loft' | 'kitchen';
 export type Department = World | 'all' | 'otto';
 export interface Offer {
@@ -47,7 +47,7 @@ export function ottoLink(p:StoreItem) {
 
 export const departmentNames = { all: 'Alle', otto:'Bei OTTO', loft: 'Wohnloft', kitchen:'Küche', electronics: 'Technik', coffee: 'Kaffeebar', dealership: 'Autohaus', tools: 'Werkzeug', perfume: 'Parfümerie' };
 export const inventory: Record<World, StoreItem[]> = {
-  tools: [...toolsProducts],
+  tools: [...chainsaws,...toolsProducts],
   perfume: [...perfumeProducts],
   loft: loftProducts,
   kitchen: kitchenProducts,
@@ -61,7 +61,7 @@ export function departmentOf(item: StoreItem): World {
   return 'department' in item ? 'electronics' : 'coffee';
 }
 
-const featured = ['kitchen-artisan-red','headphones','kitchen-dedica','console','coffee-automatic','perfume-rose','tool-drill','kitchen-kettle','kitchen-artisan','moka-express','speaker','tool-saw','perfume-fresh','coffee-filter','coffee-pod','kitchen-toaster','mouse','chemex','wd3','otto-sofa','otto-chair','otto-table','otto-lamp','t7-shield','brio-100'];
+const featured = ['kitchen-artisan-red','headphones','kitchen-dedica','console','coffee-automatic','perfume-rose','stihl-63','tool-drill','kitchen-kettle','kitchen-artisan','moka-express','speaker','tool-saw','perfume-fresh','coffee-filter','coffee-pod','kitchen-toaster','mouse','chemex','wd3','otto-sofa','otto-chair','otto-table','otto-lamp','t7-shield','brio-100'];
 const rank = (id: string) => featured.includes(id) ? featured.indexOf(id) : featured.length;
 export const catalog = Object.values(inventory).flat().sort((a, b) => rank(a.id) - rank(b.id));
 export const byId = new Map<string, StoreItem>(catalog.map(p => [p.id, p]));
@@ -85,7 +85,7 @@ export function selectItems(department: Department, query: string, sort: Sort) {
   const items = catalog.filter(p => {
     const area = departmentOf(p);
     if (department === 'otto' ? !ottoLink(p) : department !== 'all' && department !== area) return false;
-    const words = searchable([p.maker, p.name, p.kind, p.description, p.station, departmentNames[area],area==='tools'?'Werkzeugladen Werkzeuge Heimwerken':area==='perfume'?'Parfum Parfüm Parfümerie Düfte Duft':'',machineIds.has(p.id)?'Kaffeemaschinen Kaffee Maschinen':'',ottoLink(p)?'OTTO':'',
+    const words = searchable([p.maker, p.name, p.kind, p.description, p.station,p.maker==='STIHL'?'Motorsägen Kettensägen MSA600':'', departmentNames[area],area==='tools'?'Werkzeugladen Werkzeuge Heimwerken':area==='perfume'?'Parfum Parfüm Parfümerie Düfte Duft':'',machineIds.has(p.id)?'Kaffeemaschinen Kaffee Maschinen':'',ottoLink(p)?'OTTO':'',
       'edition' in p ? p.edition : '', 'department' in p ? p.department : ''].join(' '));
     return terms.every(t => words.includes(t));
   });

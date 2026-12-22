@@ -1,24 +1,25 @@
 import * as T from 'three';
-import { boutiqueInterior } from './boutique-interiors';
+import { perfumeStudio } from './perfume-studio';
+import { workshop } from './boutique-interiors';
 import { contactFloor, honedStone } from './department-finishes';
 import type { Materials } from './materials';
 import { bakeParts, finish, mesh, round } from './product-geometry';
 import { shopDepth, shopHalfWidth, southShops, southWall, type SouthShop } from './store-plan';
 
-export function southShop(area:SouthShop,materials:Materials){
-  const room=boutiqueInterior(area,materials);
+export function southShop(area:SouthShop,materials:Materials,saws:ReadonlyArray<T.Group|null>=[]){
+  const room=area==='perfume'?perfumeStudio(materials):workshop(materials,saws);
   const {group,anchors,collisions}=room;
   const frame=new T.Group();
   const scent=area==='perfume',d=shopDepth,w=shopHalfWidth,h=4.45;
   group.name=scent?'Parfümerie':'Werkzeugladen';
   const floor=honedStone();
   floor.map?.repeat.set(5,5);floor.map!.anisotropy=4;
-  floor.color.set(scent?'#fff3ee':'#989da4');
+  floor.color.set(scent?'#f7f3eb':'#989da4');
   floor.roughness=scent?.26:.48;
   const stone=mesh(frame,new T.PlaneGeometry(w*2,d),floor,0,.001,d/2);
   stone.rotation.x=-Math.PI/2;
-  const wall=finish(scent?'#dbc6b5':'#3e4747',.73);
-  const ceiling=finish(scent?'#fff1dd':'#282d30',.86);
+  const wall=finish(scent?'#e4dbce':'#3e4747',.73);
+  const ceiling=finish(scent?'#faf8f3':'#282d30',.86);
   const trim=finish(scent?'#c19862':'#323239',.32,.56);
   const diffuser=new T.MeshBasicMaterial({color:new T.Color(scent?'#ffe3bd':'#fff4d5').multiplyScalar(2.4)});
   const box=(x:number,y:number,z:number,a:number,b:number,c:number,m:T.Material)=>
@@ -31,21 +32,14 @@ export function southShop(area:SouthShop,materials:Materials){
   }
   box(0,h/2,d+.045,w*2,h,.09,wall);
   box(0,h+.033,d/2,w*2+.15,.066,d,ceiling);
-  if(scent){
-    for(const z of [2.26,5.82]){
-      for(const r of [1.50,1.37]){
-        mesh(frame,new T.TorusGeometry(r,.024,8,90),trim,0,4.244,z).rotation.x=Math.PI/2;
-        mesh(frame,new T.TorusGeometry(r,.022,8,90),diffuser,0,4.21,z).rotation.x=Math.PI/2;
+  if(!scent){
+    for(let i=0;i<33;i++)box(0,4.347,.24+i*.36,2*w,.176,.042,wall);
+    for(const x of [-3.58,-1.72,1.72,3.58]){
+      box(x,4.204,d/2,.071,.091,d-.44,trim);
+      for(const z of [1.35,3.55,5.28,7.02,9.12,11.02]){
+        round(frame,.094,.084,.162,trim,x,4.089,z,20);
+        round(frame,.074,.074,.012,diffuser,x,4.004,z,20);
       }
-    }
-  }else{
-    for(let i=0;i<22;i++)box(0,4.347,.24+i*.36,2*w,.176,.042,wall);
-  }
-  for(const x of [-3.58,-1.72,1.72,3.58]){
-    if(!scent)box(x,4.204,4,.071,.091,7.56,trim);
-    for(const z of [1.35,3.55,5.28,7.02]){
-      round(frame,.094,.084,.162,trim,x,4.089,z,20);
-      round(frame,.074,.074,.012,diffuser,x,4.004,z,20);
     }
   }
   bakeParts(frame);group.add(frame);

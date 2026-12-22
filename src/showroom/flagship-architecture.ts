@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ottoNeon } from './otto-neon';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { finish, painted } from './product-geometry';
@@ -29,13 +30,13 @@ function brandSign(group:THREE.Group) {
       bevelSegments:3,curveSegments:18,
     });
     geometry.translate(-center.x,-center.y,0);
-    // The illuminated acrylic face retains its printed brand colour in strong skylight.
-    const face=new THREE.MeshBasicMaterial({color:'#e5001b',toneMapped:false});
-    group.userData.logoFace=face;
-    if(group.userData.candles)face.color.multiplyScalar(.52);
-    const edge=finish('#8b1025',.29,.24);
-    const letters=new THREE.Mesh(geometry,[face,edge]);letters.name='OTTO · Reliefschrift';
-    letters.scale.set(scale,-scale,scale);letters.position.set(17,6.52,-4.175);letters.castShadow=true;group.add(letters);
+    const neon=ottoNeon(shapes,center,4.88,(bounds.max.y-bounds.min.y)*scale,scale);
+    const letters=new THREE.Mesh(geometry,[neon.face,neon.sides]);letters.name='OTTO · Reliefschrift';
+    letters.scale.set(scale,-scale,scale);letters.position.set(17,6.52,-4.175);letters.castShadow=true;
+    neon.glow.position.set(17,6.52,-4.292);
+    neon.rim.position.set(17,6.52,-4.068);
+    group.add(letters,neon.glow,neon.rim);
+    group.userData.signLight=neon.setLight;neon.setLight(group.userData.dimSign);
     assetChanged(group);
   },undefined,()=>assetChanged(group));
 }
@@ -353,14 +354,15 @@ export function buildArchitecture():THREE.Group {
     led.color.set(candle?'#643b22':evening?'#ffcd93':'#fff1d2');
     cove.color.set(candle?'#ffad62':evening?'#ffb666':'#f9dcad');
     for(const print of prints)print.color.set(candle?'#916443':'#fffaf5');
-    group.userData.logoFace?.color.set('#e5001b').multiplyScalar(candle?.52:1);
+    group.userData.dimSign=evening||candle;
+    group.userData.signLight?.(evening||candle);
   };
-  plane(17,4.33,27.7,40,14.28,exterior,Math.PI);
+  plane(17,4.33,33.2,54,18.3,exterior,Math.PI);
   new THREE.TextureLoader().load('/images/otto-skyline.webp',map=>{
     map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;exterior.map=map;exterior.color.set(outside);exterior.needsUpdate=true;
     assetChanged(group);
   },undefined,()=>assetChanged(group));
-  plane(17,-.135,21.73,30,7.0,pale,0,-half);
+  plane(17,-.135,25.9,30,15.4,pale,0,-half);
   beam(v(15.43,1.03,23.12),v(18.57,1.03,23.12),.040,.04,bronze,true);
   for(const x of [15.7,18.3])box(x,.45,23.12,.032,1.16,.031,bronze);
 

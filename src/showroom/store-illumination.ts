@@ -5,7 +5,7 @@ import { candleLocations, type LightScene } from './atrium-lighting';
 
 // Three samples per metre, shared across the entire building. RGB stores the
 // dominant incoming light vector. Alpha stores irradiance, compressed to 8 bits.
-const density=3, width=171, height=27, depth=129;
+const density=3, width=171, height=27, depth=144;
 const offsetX=28, offsetZ=16;
 
 export function makeLightVolume(candle=false) {
@@ -101,19 +101,30 @@ export function makeLightVolume(candle=false) {
         tier===0?.37:.217,2.52,1,true);
     }
   }
+  // Diffusers inside the atrium cabinets retain the warmth of the candles.
+  for(const x of [19.36,20.52,21.68,22.84])fixture(x,1.96,11.06,.48,1.44,1,true);
+  for(const z of [8.85,9.76,10.68,11.59])fixture(15.06,2.14,z,.58,1.67,1,true);
   for(const cx of Object.values(southShops)){
     for(const dx of [-3.58,-1.72,1.72,3.58]){
-      for(const z of [1.35,3.55,5.28,7.02])fixture(cx+dx,4.0,southWall+z,2.76,4.68,1.3);
-      fixture(cx+dx,2.87,25.39,1.26,2.26,1,true);
+      for(const z of [1.35,3.55,5.28,7.02,9.12,11.02])fixture(cx+dx,4.0,southWall+z,cx===southShops.tools?3.92:2.26,4.68,1.3);
+      fixture(cx+dx,2.87,southWall+11.09,1.26,2.26,1,true);
     }
-    for(const dx of [-1.72,1.72]){
-      for(const z of [3.55,5.28]){
-        fixture(cx+dx,2.39,southWall+z-.3,.98,2.48,1,true);
-        if(cx===southShops.tools)fixture(cx+dx*.74,1.97,southWall+z-.89,2.71,2.27,1,true);
+    for(const side of [-1,1]){
+      fixture(cx+side*1.72,3.68,southWall-.15,.72,3.45,1,true);
+      if(cx===southShops.tools){
+        for(const z of [7.43,9.34])fixture(cx+side*1.32,2.15,southWall+z-.58,1.82,2.67,1,true);
+        fixture(cx+side*1.83,2.49,southWall+4.05,1.79,2.71,1,true);
+        fixture(cx+side*1.83,2.92,southWall+5.12,2.26,2.51);
+        for(const z of [3.1,4.9,7.5,9.25])fixture(cx+side*3.64,2.5,southWall+z,1.14,2.4,1,true);
+      }else{
+        for(const z of [5.26,7.89])fixture(cx+side*1.04,2.56,southWall+z-.42,1.04,2.84,1,true);
+        for(const z of [3.10,6.12,9.12]){
+          for(const y of [1.43,2.04,2.64])fixture(cx+side*3.95,y,southWall+z,.34,1.75,1,true);
+        }
       }
-      fixture(cx+dx,3.68,southWall-.15,.72,3.45,1,true);
     }
   }
+  fixture(southShops.perfume,2.43,southWall+10.42,1.18,2.82,1,true);
   // Pendant pair over coffee, warm recess lights, the four long aisle strips.
   for(const x of [-2.72,2.5])fixture(x,2.98,-2.83,6,3.78,1.35);
   for(const x of [-3.34,0,3.34])fixture(x,3.5,-3.85,2.9,3.21,1.2);
@@ -121,6 +132,15 @@ export function makeLightVolume(candle=false) {
   for(const x of Object.values(coffeeMachinePositions))fixture(x,1.78,-2.91,.54,1.18,1,true);
   for(const x of [-4.94,-1.79,1.79,4.94])for(let i=0;i<10;i++)fixture(x,3.73,5.4+i*1.30,2.65,4.6,.68);
   for(const x of [-3.55,0,3.55])fixture(x,3.56,17.33,5,4);
+  for(const x of [-3.55,0,3.55])for(const z of [8.6,10.7,12.8,14.9])fixture(x,2.21,z,.74,2.1,1,true);
+  for(const side of [-1,1]){
+    for(const z of [19.83,21.60,23.37]){
+      fixture(2.85*side,3.54,z,3.65,4.2,1.45);
+      fixture(4.96*side,2.45,z,.64,2.4,1,true);
+    }
+    fixture(2.37*side,2.16,21.09,1.41,2.52,1,true);
+    fixture(1.81*side,2.53,25.06,.83,2.80,1,true);
+  }
   for(const x of [12.73,20.84])for(const z of [-13,-11.16,-9.22,-7.3])fixture(x,4.48,z,4.64,5.3,1.9);
   fixture(14.43,3.12,-11.61,4.5,3.6,.8);
   for(const x of [-23,-18,-13,-8.5])for(const z of [8.8,13.3,17.8,22.3])fixture(x,5.26,z,10,6.1);
@@ -138,7 +158,29 @@ export function makeLightVolume(candle=false) {
 }
 
 /** One trilinear texture fetch per surface, including in the reflection. */
-export function addShopLights(group:T.Group) {
+export function addShopLights(group:T.Group, items:ReadonlyArray<{object:T.Group}>) {
+  // Isolate merchandise from the shop fit-out even when they share finishes.
+  // Reuse a single material variant for all instances of the same product.
+  const merchandise=new Set<T.Mesh>();
+  for(const {object} of items)object.traverse(o=>{if(o instanceof T.Mesh)merchandise.add(o);});
+  const surroundings=new Set<T.Material>();
+  group.traverse(o=>{
+    if(o instanceof T.Mesh && !merchandise.has(o)){
+      for(const m of Array.isArray(o.material)?o.material:[o.material])surroundings.add(m);
+    }
+  });
+  const copies=new Map<T.Material,T.Material>();
+  function separate(m:T.Material){
+    if(!surroundings.has(m) || !(m instanceof T.MeshStandardMaterial))return m;
+    if(!copies.has(m)){
+      const copy=m.clone();copy.onBeforeCompile=m.onBeforeCompile;
+      copy.customProgramCacheKey=m.customProgramCacheKey;
+      copies.set(m,copy);
+    }
+    return copies.get(m)!;
+  }
+  for(const obj of merchandise)obj.material=Array.isArray(obj.material)?obj.material.map(separate):separate(obj.material);
+
   const standard=makeLightVolume(), candlelight=makeLightVolume(true);
   const texture={value:standard}, flame={value:0}, time={value:0};
   const intensity={value:.94};
@@ -150,9 +192,11 @@ export function addShopLights(group:T.Group) {
       touched.add(material);
       const oldHook=material.onBeforeCompile.bind(material);
       const originalKey=material.customProgramCacheKey();
-      material.customProgramCacheKey=()=>originalKey+'|shopLightVolume';
+      const display=merchandise.has(object);
+      material.customProgramCacheKey=()=>originalKey+(display?'|productVolume':'|shopLightVolume');
       material.onBeforeCompile=(shader,renderer)=>{
         oldHook(shader,renderer);
+        if(display)shader.defines={...shader.defines,DISPLAY_PRODUCT:1};
         shader.uniforms.retailIllumination=texture;
         shader.uniforms.retailFlame=flame;
         shader.uniforms.retailTime=time;
@@ -183,7 +227,25 @@ export function addShopLights(group:T.Group) {
               reflectedLight.indirectSpecular+=tint*energy*hall*pow(glint,26.)*
                 (1.-material.roughness)*(.09+material.specularColor*.46);
             }
+            // The new fragrance studio and the tech gallery use neutral diffusers.
+            float studio=smoothstep(18.25,19.65,retailPosition.z)*smoothstep(17.,19.,retailPosition.x);
+            float tech=smoothstep(4.3,5.4,retailPosition.z)*(1.-smoothstep(5.83,6.18,abs(retailPosition.x)));
+            tint=mix(tint,vec3(1.,.904,.834),studio);
+            tint=mix(tint,vec3(.887,.937,1.),tech*.91);
             irradiance+=PI*tint*energy*(.18+.82*facing);
+            #ifdef DISPLAY_PRODUCT
+              // A broad fill and a cool reflected edge pick out dark grips,
+              // glass and brushed steel without lifting the whole room.
+              float facingEye=max(dot(geometryViewDir,geometryNormal),0.);
+              float edge=pow(1.-facingEye,3.);
+              vec3 softbox=normalize(vec3(-.43,.67,.67));
+              float key=max(0.,dot(geometryNormal,softbox));
+              vec3 accent=mix(vec3(1.,.94,.88),vec3(.85,.94,1.),tech);
+              irradiance+=PI*accent*(.34+.67*key+.22*edge);
+              float spec=max(0.,dot(geometryNormal,normalize(geometryViewDir+softbox)));
+              reflectedLight.indirectSpecular+=accent*(.022+.50*material.specularColor)
+                *(.58*edge+pow(spec,24.))*(1.-material.roughness*.65);
+            #endif
           `);
       };
     }

@@ -53,3 +53,8 @@ test('each new machine has a 3D model that fits its stand', () => {
     assert.ok(size.z > .1 && size.z < .558);
   }
 });
+
+test('STIHL detail sheets link to the other bar length first',()=>{
+  assert.equal(suggestions('stihl-50')[0],'stihl-63');
+  assert.equal(suggestions('stihl-63')[0],'stihl-50');
+});

@@ -21,7 +21,9 @@ test('perimeter changes only beyond the shared wall',()=>{
   assert.ok(!atelierCanStand(5.2,3.5,[],1));
   assert.ok(atelierCanStand(5.2,5.5,[],1));
   assert.ok(!atelierCanStand(6.01,9,[],1));
-  assert.ok(!atelierCanStand(0,18.4,[],1));
+  assert.ok(atelierCanStand(0,18.4,[],1));
+  assert.ok(atelierCanStand(0,25.8,[],1));
+  assert.ok(!atelierCanStand(0,26.2,[],1));
 });
 
 test('the second door opens from both sides at the right turn beyond the last rack', () => {
@@ -49,5 +51,5 @@ test('showroom perimeter is solid except for the shared door', () => {
   const {x,z} = dealerGate;
   for (const direction of [-1,1]) assert.equal(atelierCanStand(x+direction*.1,z-3,[],1,1),false);
   assert.ok(atelierCanStand(-26,25,[],0,0));
-  for (const [x,z] of [[-28,17],[-20,5],[-19,27],[0,19],[-6.1,3]]) assert.equal(atelierCanStand(x,z,[],1,1),false);
+  for (const [x,z] of [[-28,17],[-20,5],[-19,27],[0,27],[-6.1,3]]) assert.equal(atelierCanStand(x,z,[],1,1),false);
 });

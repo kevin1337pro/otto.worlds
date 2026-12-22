@@ -47,6 +47,10 @@ export function loadAtelierModels() {
 
 /** One product source for shop displays, studio inspection and catalogue photography. */
 export async function loadProductModel(id: string, materials: Materials): Promise<Group> {
+  if(id==='stihl-50'||id==='stihl-63'){
+    const {stihlModel}=await import('./stihl-models');
+    return stihlModel(id,true);
+  }
   if (id.startsWith('tool-') || id.startsWith('perfume-')) {
     const {boutiqueProduct}=await import('./boutique-products');
     const product=boutiqueProduct(id);

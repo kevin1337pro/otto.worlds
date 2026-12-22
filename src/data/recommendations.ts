@@ -12,6 +12,7 @@ const families = [
   { title: 'Für deinen Schreibtisch', ids: ['mouse', 'keyboard', 'brio-100', 'monitor', 't7-shield', 'stream-deck-mini'] },
   { title: 'Für dein Wohnzimmer', ids: ['otto-sofa', 'otto-chair', 'otto-table', 'otto-lamp'] },
   { title: 'Weitere Düfte', ids: inventory.perfume.map(p=>p.id) },
+  { title: 'Sägen im Vergleich', ids: ['stihl-63','stihl-50','tool-saw','tool-sander'], match: ['stihl-63','stihl-50','tool-saw'] },
   { title: 'Mehr für deine Werkstatt', ids: inventory.tools.map(p=>p.id) },
   { title: 'Mehr aus dem Autohaus', ids: ['avant-423', 'enbergs-arbeitsbuehne', 'wd3', 'felgenreiniger'] },
 ];

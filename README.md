@@ -1,6 +1,10 @@
 # OTTO World
 
-OTTO World ist ein unabhängiger Testshop. Vom verglasten Atrium aus sind Wohnloft, Küche, Technik, Kaffeebar, Autohaus, Werkzeugladen und Parfümerie in einem zusammenhängenden 3D-Store erreichbar. Der Katalog enthält **40 Artikel für Testbestellungen und zwei Ausstellungsstücke**. Der Filter „Bei OTTO“ führt zu 26 konkreten Produktseiten. Zu 25 davon gibt es ein Originalfoto. Preise und Verfügbarkeit werden nicht synchronisiert. Die Raumbilder sind Visualisierungen und die 3D-Modelle sind illustrative Entwürfe.
+OTTO World ist ein unabhängiger Testshop. Vom verglasten Atrium aus sind Wohnloft, Küche, Technik, Kaffeebar, Autohaus, Werkzeugladen und Parfümerie in einem zusammenhängenden 3D-Store erreichbar. Der Katalog enthält **41 Artikel für Testbestellungen und drei Ausstellungsstücke**. Der Filter „Bei OTTO“ führt zu 26 konkreten Produktseiten. Zu 25 davon gibt es ein Originalfoto. Preise und Verfügbarkeit werden nicht synchronisiert. Die Raumbilder sind Visualisierungen und die 3D-Modelle sind illustrative Entwürfe.
+
+Werkzeugladen und Parfümerie sind jeweils 9,30 × 12,15 Meter groß. In der Werkstatt stehen beide STIHL MSA 600 C-O aus dem STIHL-Showroom im selben Maßstab. Das 50-cm-Modell dient zum Vergleich. Für die 63-cm-Variante ist ein Testpreis von 1.499 € ohne Akkus und Ladegerät hinterlegt. Die Produktansichten laden die vollständigen 3D-Modelle erst beim Öffnen.
+
+In der 264 m² großen Technikabteilung führt der Mittelgang weiter zu Audio, Gaming und Heimkino. Der rote Wandschein der OTTO-Schriftzüge im Atrium und Wohnloft folgt den Buchstabenkonturen. Die Vitrinen der Parfümerie und die neuen Technikinseln nutzen neutraleres Licht als das Atrium.
 
 ## Rundgang und Bedienung
 
@@ -20,6 +24,7 @@ Die 4K-Taste schaltet auf geeigneten Geräten die höhere Auflösung ein. Im For
 | `/#rundgang` | Rundgang im Atrium starten |
 | `/#werkzeugladen`, `/#parfuemerie` | Vorschau für Werkzeug und Düfte |
 | `/#rundgang/werkzeugladen`, `/#rundgang/parfuemerie` | Werkstatt und Parfümerie in 3D betreten |
+| `/#technikgalerie` | Direkt zu Heimkino, Gaming und Audio |
 | `/#t-rex` | Dem T-Rex mit Weihnachtsmütze durch den Store folgen |
 | `/#wohnloft`, `/#kueche` | Vorschau für Wohnen und Küche |
 | `/#kaffeebar`, `/#elektronikmarkt`, `/#autohaus` | Vorschau der jeweiligen Welt und ihr Sortiment |

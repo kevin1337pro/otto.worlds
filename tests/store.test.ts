@@ -59,7 +59,7 @@ test('the demo till uses the same item prices in all seven departments', () => {
   for (const items of Object.values(inventory)) {
     assert.ok(items.some(item => hasTestPrice(item.id)));
     for (const item of items) {
-      assert.equal(hasTestPrice(item.id), !('modelUrl' in item));
+      assert.equal(hasTestPrice(item.id), !('modelUrl' in item || 'comparisonOnly' in item));
       if (hasTestPrice(item.id)) assert.ok(Number.isInteger(testPrices[item.id]) && testPrices[item.id] > 0);
     }
   }
@@ -81,4 +81,13 @@ test('OTTO links lead to individual articles, and model-only previews stay separ
     if(path)assert.equal(readFileSync(new URL('../public'+path,import.meta.url)).readUInt16BE(),0xffd8);
   }
   assert.equal(ottoOffers.keyboard.image,undefined);
+});
+
+test('STIHL saws appear together in search and respect the comparison configuration',()=>{
+  for(const term of ['STIHL','Kettensägen','Motorsaegen','MSA 600']){
+    assert.deepEqual(selectItems('tools',term,'featured').map(p=>p.id),['stihl-63','stihl-50']);
+  }
+  assert.equal(offerFor(byId.get('stihl-63')!)?.merchant,'STIHL');
+  assert.equal(testPrices['stihl-63'],149900);
+  assert.equal(hasTestPrice('stihl-50'),false);
 });

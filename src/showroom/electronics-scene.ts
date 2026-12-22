@@ -4,6 +4,8 @@ import type { ElectronicsId } from '../data/electronics';
 import { buildAccessory, isAccessory } from './accessory-models';
 import { contactFloor, honedStone } from './department-finishes';
 import { shopLabel } from './shop-label';
+import { electronicsEnd } from './store-plan';
+import { techGallery } from './tech-gallery';
 
 type DisplayId = ElectronicsId | 'brio-100' | 't7-shield' | 'stream-deck-mini';
 import { dealerGate, doorHalfWidth, doorHeight } from './atelier-walk';
@@ -198,6 +200,9 @@ function stockPrint(id: DisplayId) {
 export function buildElectronicsRoom(m:Materials):RoomScene {
   const group=new THREE.Group();group.name='Elektronikmarkt';
   const anchors:RoomScene['anchors']=[],collisions:RoomScene['collisions']=[];
+  const models=new Map<string,THREE.Group>();
+  const depth=electronicsEnd-4.3,centreZ=4.3+depth/2;
+  const cabinetLight=new THREE.MeshBasicMaterial({color:new THREE.Color('#ffdfa9').multiplyScalar(1.75)});
   const charcoal=finish('#282726',.59,.23),gunmetal=finish('#594e44',.40,.48);
   const countertop=honedStone();
   const slate=finish('#786f64',.55),coral=finish('#8f312e',.50,.11),white=finish('#ded8cd',.61);
@@ -223,8 +228,8 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
     for(let i=0;i<24000;i++){c.fillStyle=rand()>.5?'rgba(255,251,235,.11)':'rgba(41,49,47,.1)';c.fillRect(rand()*512,rand()*512,1.3,1.2);}
     c.strokeStyle='#979185';c.lineWidth=2;c.strokeRect(0,0,512,512);
   });
-  floorMap.wrapS=floorMap.wrapT=THREE.RepeatWrapping;floorMap.repeat.set(10,12);
-  panel(12,14,new THREE.MeshStandardMaterial({map:floorMap,roughness:.57}),0,.001,11.3,0,-Math.PI/2);
+  floorMap.wrapS=floorMap.wrapT=THREE.RepeatWrapping;floorMap.repeat.set(10,depth*12/14);
+  panel(12,depth,new THREE.MeshStandardMaterial({map:floorMap,roughness:.51,metalness:.035}),0,.001,centreZ,0,-Math.PI/2);
   const routeInk=new THREE.MeshBasicMaterial({color:'#d8b274',toneMapped:false});
   const arrow=new THREE.Shape();
   arrow.moveTo(-.12,-.46);arrow.lineTo(.12,-.46);arrow.lineTo(.12,.03);
@@ -234,8 +239,8 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
     for(const z of [8.9,13.45]) instance(arrowMesh,routeInk,x,.008,z,1,1,1,Math.PI,-Math.PI/2);
     instance(arrowMesh,routeInk,x,.008,dealerGate.z,1,1,1,Math.PI/2,-Math.PI/2);
   }
-  panel(12,14,charcoal,0,4.12,11.3,0,Math.PI/2);
-  for(const [a,b] of [[4.3,8.2],[11.8,18.3]]) {
+  panel(12,depth,charcoal,0,4.12,centreZ,0,Math.PI/2);
+  for(const [a,b] of [[4.3,8.2],[11.8,electronicsEnd]]) {
     panel(b-a,4.12,white,5.811,2.06,(a+b)/2,-Math.PI/2);
     box(.045,.16,b-a,charcoal,5.783,.081,(a+b)/2);
     box(.046,.045,b-a,coral,5.782,2.64,(a+b)/2);
@@ -244,7 +249,7 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
   panel(3.6,.77,white,5.811,3.735,10,-Math.PI/2);
   panel(2.3,.61,lettering('Galerie','OTTO WORLD'),5.795,3.72,10,-Math.PI/2);
   const beforeGate = dealerGate.z - doorHalfWidth, afterGate = dealerGate.z + doorHalfWidth;
-  for (const [from,to] of [[4.3,beforeGate],[afterGate,18.3]]) {
+  for (const [from,to] of [[4.3,beforeGate],[afterGate,electronicsEnd]]) {
     const length=to-from, center=(to+from)/2;
     panel(length,4.12,white,dealerGate.x+.044,2.06,center,Math.PI/2);
     box(.045,.16,length,charcoal,-5.965,.081,center);
@@ -252,20 +257,21 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
     box(.07,.25,length,charcoal,-5.95,2.79,center);
   }
   panel(2*doorHalfWidth,4.12-doorHeight,white,dealerGate.x+.044,(4.12+doorHeight)/2,dealerGate.z,Math.PI/2);
-  panel(12,4.12,slate,0,2.06,18.3,Math.PI);
+  panel(12,4.12,slate,0,2.06,electronicsEnd,Math.PI);
   for(const side of [-1,1]){
     panel(1,4.12,white,side*5.5,2.06,4.3);
-    for(let z=5.6;z<18.2;z+=2.35) {
+    for(let z=5.6;z<electronicsEnd-.1;z+=2.35) {
       if (side>0 ? z<8.2 || z>11.8 : z<beforeGate || z>afterGate) box(.024,2.50,.018,trims,side>0?5.796:-5.94,1.39,z);
     }
   }
-  box(11.93,.18,.16,charcoal,0,.09,18.21);
+  box(11.93,.18,.16,charcoal,0,.09,electronicsEnd-.09);
   // Ceiling baffles, suspended extrusion and slim light diffusers.
   for(let i=0;i<13;i++)box(11.92,.092,.055,gunmetal,0,3.99,4.65+i*1.08);
   for(const x of [-4.94,-1.79,1.79,4.94]){
     box(.128,.081,12.9,gunmetal,x,3.78,11.27);
     for(let j=0;j<5;j++)box(.093,.015,2.46,light,x,3.729,6.1+j*2.59);
   }
+  for(let i=0;i<8;i++)box(11.92,.073,.046,gunmetal,0,4.04,electronicsEnd-7.40+i*.99);
   const pegmap=painted(48,48,c=>{
     c.fillStyle='#585c5e';c.fillRect(0,0,48,48);c.fillStyle='#353a3b';c.beginPath();c.arc(24,24,5,0,Math.PI*2);c.fill();
   });
@@ -294,6 +300,9 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
       for(const side of [-1,1]){
         box(.026,.062,rackLength,gunmetal,x+side*.643,y,midZ);
         panel(rackLength-.08,.045,railFace,x+side*.66,y+.002,midZ,side*Math.PI/2);
+        // Recessed diffusers illuminate the shelf below without obscuring its tags.
+        box(.041,.025,rackLength-.11,gunmetal,x+side*.615,y-.031,midZ);
+        box(.022,.009,rackLength-.16,cabinetLight,x+side*.623,y-.048,midZ);
       }
     }
     // The display deck is kept clear ahead of the half-height stock shelving.
@@ -301,6 +310,7 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
     box(.11,.55,stockLength,gunmetal,x,1.381,stockMid);
     for(const side of [-1,1])panel(stockLength,.455,peg,x+side*.056,1.367,stockMid,side*Math.PI/2);
     box(rackWidth-.11,.042,stockLength,slate,x,1.652,stockMid);
+    for(const edge of [-1,1])box(.016,.012,stockLength-.10,cabinetLight,x+edge*.573,1.626,stockMid);
     for(let j=0;j<=5;j++){
       const z=rackStart+.07+j*(rackLength-.14)/5;
       for(const s of [-1,1])box(.035,1.02,.033,gunmetal,x+s*.59,.58,z);
@@ -343,21 +353,21 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
       const deck=1.104;
       box(.48,.018,.62,gunmetal,px,deck+.009,pz);
       obj.rotation.y=(side*Math.PI/2)+.14*side;obj.scale.setScalar(scale);obj.position.set(px,deck+.018-bounds.min.y*scale,pz);
-      obj.name=labels[id];group.add(obj);
+      obj.name=labels[id];group.add(obj);models.set(id,obj);
       anchors.push({id,label:labels[id],object:obj,position:new THREE.Vector3(px,deck+.018+height*.64,pz)});
       shopLabel(group,labels[id],category,x+side*.666,1.005,pz,.52,side*Math.PI/2,id);
     });
   }
-  // Far-wall display gallery and low continuous cabinet, clear of the rear cross aisle.
-  const wallGraphic=lettering('Bild & Ton','OTTO WORLD   /   TECHNIK');
-  panel(2.8,.76,wallGraphic,0,3.08,18.245,Math.PI);
+  // High-level wayfinding leaves the full cross aisle open into the new gallery.
   const dealerSign=painted(880,190,c=>{
     c.fillStyle='#dfbb81';c.fillRect(0,0,880,190);
     c.fillStyle='#202725';c.font='bold 102px Arial';c.textBaseline='middle';c.fillText('AUTOHAUS',35,99,635);
     c.beginPath();c.moveTo(675,79);c.lineTo(754,79);c.lineTo(754,48);c.lineTo(825,95);
     c.lineTo(754,142);c.lineTo(754,111);c.lineTo(675,111);c.closePath();c.fill();
   });
-  panel(3.6,.78,new THREE.MeshBasicMaterial({map:dealerSign,toneMapped:false}),-3.58,3.08,18.245,Math.PI);
+  for(const x of [-4.92,-3.22])box(.014,.56,.014,gunmetal,x,3.81,18.61);
+  box(2.40,.49,.068,charcoal,-4.07,3.31,18.61);
+  panel(2.36,.452,new THREE.MeshBasicMaterial({map:dealerSign,toneMapped:false}),-4.07,3.31,18.568,Math.PI);
   for(const z of [8.14,11.86]) {
     box(.092,3.35,.064,trims,5.951,1.675,z);
     box(.097,3.23,.013,light,5.948,1.69,z+(z<10?-.034:.034));
@@ -365,36 +375,15 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
   for(const [a,b] of [[4.35,beforeGate-.05],[afterGate+.05,18.22]]) {
     box(.045,.018,b-a,light,-5.923,2.652,(a+b)/2);
   }
-  for(const x of [-3.55,0,3.55]) {
-    box(3.35,2.13,.052,m.darkWood,x,1.65,18.238);
-    for(let j=0;j<35;j++) box(.045,2.09,.033,m.walnut,x-1.6+j*.094,1.65,18.202);
-    box(3.34,.04,.12,gunmetal,x,2.72,18.225);
-    box(3.25,.012,.021,light,x,2.694,18.181);
-  }
-  const monitorScreens=[screenMaterial(true),screenMaterial(false)];
-  const tvWidth=[2.18,2.75,2.18];
-  for(const [i,x] of [-3.55,0,3.55].entries()){
-    const w=tvWidth[i],h=w*9/16;
-    box(w+.064,h+.067,.09,charcoal,x,1.93,18.10);
-    panel(w,h,monitorScreens[i%2],x,1.93,18.05,Math.PI);
-    box(w+.27,.55,.45,gunmetal,x,.277,18.04);
-    box(w+.32,.052,.51,countertop,x,.575,18.012);
-    for(let door=0;door<3;door++){
-      const dw=(w+.23)/3;
-      box(dw-.014,.42,.019,m.walnut,x+(door-1)*dw,.305,17.805);
-      box(.14,.013,.018,trims,x+(door-1)*dw,.45,17.79);
-    }
-    box(w+.18,.014,.023,light,x,.537,17.795);
-    collisions.push(new THREE.Box2(new THREE.Vector2(x-(w+.32)/2-.18,17.57),new THREE.Vector2(x+(w+.32)/2+.18,18.3)));
-  }
+  const rearBases=techGallery({group,anchors,collisions},m,countertop,electronicsEnd,models);
   // One draw per material/shape for all static repeated shop furniture and stock.
   for(const [geometry,mats] of batches)for(const [material,matrices] of mats){
     const instanced=new THREE.InstancedMesh(geometry,material,matrices.length);
     matrices.forEach((matrix,i)=>instanced.setMatrixAt(i,matrix));
     instanced.instanceMatrix.needsUpdate=true;instanced.computeBoundingSphere();
-    instanced.castShadow=geometry===cube&&material!==light;instanced.receiveShadow=true;group.add(instanced);
+    instanced.castShadow=geometry===cube&&material!==light&&material!==cabinetLight;instanced.receiveShadow=true;group.add(instanced);
   }
-  contactFloor(group,[0,11.3,12,14],.004,[[-3.55,midZ,1.26,rackLength],[0,midZ,1.26,rackLength],[3.55,midZ,1.26,rackLength],[-3.55,18.04,2.47,.45],[0,18.04,3.02,.45],[3.55,18.04,2.47,.45]]);
+  contactFloor(group,[0,centreZ,12,depth],.004,[[-3.55,midZ,1.26,rackLength],[0,midZ,1.26,rackLength],[3.55,midZ,1.26,rackLength],...rearBases]);
   group.updateMatrixWorld(true);
   return {group,anchors,collisions};
 }

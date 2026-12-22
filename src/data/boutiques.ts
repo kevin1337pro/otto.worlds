@@ -1,3 +1,22 @@
+// The STIHL showroom lists one priced powerhead and a second bar for comparison.
+const saw={
+  area:'tools', maker:'STIHL', kind:'Akku-Motorsäge', station:'Werkzeugladen · STIHL',
+  material:'Stahlschiene, Sägekette und Kunststoffgehäuse',
+} as const;
+export const chainsaws=[
+  {
+    ...saw,id:'stihl-63', name:'MSA 600 C-O · 63 cm',
+    edition:'Rollomatic ES Light · 63 cm · 72 V',
+    description:'Die lange Schiene der Akku-Kettensäge reicht 13 cm weiter als beim Vergleichsmodell. Drehe die Säge, um den Bügelgriff und die beiden Akkuschächte zu sehen. Der Testpreis gilt für das Einzelgerät ohne Akkus und Ladegerät.',
+    merchant:'STIHL',url:'https://www.stihl.de/de/p/kettensaegen-motorsaegen-akku-kettensaege-msa-600-allpro-system-1058013',
+  },
+  {
+    ...saw,id:'stihl-50', name:'MSA 600 C-O · 50 cm', comparisonOnly:true,
+    edition:'Light 06 · 50 cm · 72 V',
+    description:'Diese Ausführung der Akku-Kettensäge zeigt die kürzere Schiene im direkten Vergleich. Das 50-cm-Modell ist ein Ausstellungsstück. Die Variante mit 63 cm kannst du im Testshop bestellen.',
+  },
+] as const;
+
 export const toolsProducts = [
   {
     id: 'tool-drill',

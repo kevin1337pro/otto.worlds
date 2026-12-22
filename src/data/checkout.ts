@@ -9,6 +9,7 @@ export interface CartLine {
 // Fixed scenarios shared by the test storefront and its order endpoint.
 export const testPrices: Readonly<Record<string, number>> = Object.freeze({
   ...boutiquePrices,
+  'stihl-63': 149900,
   ...Object.fromEntries(kitchenProducts.map(p=>[p.id,p.testCents])),
   'otto-sofa': 129999,
   'otto-chair': 44999,

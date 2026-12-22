@@ -5,12 +5,13 @@ import { setLoftLight } from './otto-loft';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { angularGap, approachHeading, pathHeading, WalkingVelocity } from './store-motion';
 import type { LightScene } from './atrium-lighting';
+import { southShops,southWall } from './store-plan';
 import { storeCamera } from './store-shading';
 import { polishedFloor, pixelDimensions } from './store-optics';
 import { buildStore } from './store-scene';
 import { dealerGate, doorOpening, thresholdZ } from './atelier-walk';
 import { rexCamera } from './rex-camera';
-import { walkable, routeBetween, zoneAt, views, doorView, liftView, type Point, type StoreZone } from './store-walk';
+import { walkable, routeBetween, zoneAt, views, doorView, techGalleryView, liftView, type Point, type StoreZone } from './store-walk';
 import type { ProductAnchor } from './scene';
 import { byId } from '../data/store';
 import './otto-viewer-hotspots.css';
@@ -20,7 +21,7 @@ type Direction = 'forward' | 'backward' | 'left' | 'right';
 interface StoreOptions {
   onSelect:(id:string)=>void;
   start:StoreZone;
-  entrance?:'lift'|'gate';
+  entrance?:'lift'|'gate'|'tech';
   onPosition:(x:number,z:number,yaw:number,zone:StoreZone)=>void;
   onGuide:(destination:StoreZone|'floor'|undefined,metres:number)=>void;
   onRex?:(x:number,z:number,visible:boolean)=>void;
@@ -412,6 +413,10 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
       requestFrame();
     }
     if (mode === 'orbit') orbit.update();
+    // In portrait, open up the lens at the workshop entrance to include
+    // both sides of the comparison. Ease back to the walking lens in the aisle.
+    const fov=walkFov();
+    if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();lastVisibilityCheck=-Infinity;}
     camera.updateMatrixWorld();
     if(mode!=='orbit'){
       const {x,z}=mode==='rex' && rex?rex.state.center:camera.position;
@@ -481,7 +486,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     if(mode==='rex')follow?.reset();
     else if(mode==='walk'){
       current=options.start;
-      setPose(options.entrance==='lift'?liftView:options.entrance==='gate'?doorView:views[current]);
+      setPose(options.entrance==='tech'?techGalleryView:options.entrance==='lift'?liftView:options.entrance==='gate'?doorView:views[current]);
     }else overview();
     lastVisibilityCheck=-Infinity;
     requestFrame();
@@ -624,13 +629,20 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     if (document.hidden) clearMotion(); else requestFrame();
   }, { signal });
 
+  function walkFov(){
+    if(camera.aspect>=.85)return camera.aspect<1.32?69:56;
+    if(mode!=='walk')return 76;
+    const distance=Math.hypot(camera.position.x-southShops.tools,camera.position.z-southWall-.38);
+    const wide=THREE.MathUtils.clamp(2*Math.atan(.51/camera.aspect)*180/Math.PI,76,108);
+    return THREE.MathUtils.lerp(wide,76,THREE.MathUtils.smootherstep(distance,.46,2.68));
+  }
   function resize() {
     width = Math.max(container.clientWidth, 1);
     height = Math.max(container.clientHeight, 1);
     const [w,h]=pixelDimensions(width,height,ultra,scaledForRex?Math.min(window.devicePixelRatio||1,1.25):window.devicePixelRatio||1,maxEdge);
     if(w!==canvas.width || h!==canvas.height)renderer.setSize(w,h,false);
     camera.aspect = width / height;
-    camera.fov = camera.aspect < .85 ? 76 : camera.aspect < 1.32 ? 69 : 56;
+    camera.fov=walkFov();
     camera.updateProjectionMatrix();
     lastVisibilityCheck = -Infinity;
     requestFrame();

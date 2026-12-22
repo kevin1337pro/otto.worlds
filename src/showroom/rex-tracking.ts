@@ -1,10 +1,10 @@
 import { Box2, Vector3 } from 'three';
 import type { rexRoute } from './rex-route';
 import { walkable } from './store-walk';
-import { southShops, southWall, treeSite } from './store-plan';
+import { shopDepth, southShops, southWall, treeSite } from './store-plan';
 
 type Circuit=ReturnType<typeof rexRoute>;
-const cell=.40, columns=146,rows=110,count=columns*rows;
+const cell=.40, columns=146,rows=Math.ceil((southWall+shopDepth+17)/cell),count=columns*rows;
 const index=(x:number,z:number)=>Math.round((z+16)/cell)*columns+Math.round((x+28)/cell);
 const point=(i:number)=>new Vector3(i%columns*cell-28,0,Math.floor(i/columns)*cell-16);
 

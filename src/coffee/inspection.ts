@@ -40,6 +40,10 @@ export async function inspectProduct(host: HTMLElement, id: string) {
     scene.environmentIntensity = .32;
     renderer.toneMappingExposure = .84;
   }
+  if(id.startsWith('stihl-')){
+    scene.environmentIntensity=.58;
+    renderer.toneMappingExposure=.95;
+  }
   const mixer = id==='moka-express' ? new THREE.AnimationMixer(item) : undefined;
   if(mixer && item.animations[0]) mixer.clipAction(item.animations[0]).play();
   const box = new THREE.Box3().setFromObject(item);
@@ -50,11 +54,14 @@ export async function inspectProduct(host: HTMLElement, id: string) {
   scene.add(new THREE.HemisphereLight('#fff5dc', '#8c7560', 1.25));
   const key = new THREE.DirectionalLight('#fff7eb', 2.1);
   key.position.set(-2, 4, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight('#e2efff',1.68);
+  rim.position.set(1.2,2,-2.8);scene.add(rim);
   const camera = new THREE.PerspectiveCamera(35, 1, .001, 100);
   const orbit = new OrbitControls(camera, renderer.domElement);
   orbit.enablePan = false;
   if(id==='enbergs-arbeitsbuehne') camera.position.set(.48,.29,-1).normalize();
   else if(id==='avant-423') camera.position.set(.6,.3,1).normalize();
+  else if(id.startsWith('stihl-')) camera.position.set(.32,.23,1).normalize();
   else camera.position.set(.43,.32,1).normalize();
   const render = () => renderer.render(scene, camera);
   orbit.addEventListener('change', render);

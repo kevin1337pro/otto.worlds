@@ -1,5 +1,5 @@
 import { icon } from '../ui/icons';
-import { byId, departmentNames, inventory, offerFor, ottoLink, selectItems, type Department, type Sort, type StoreItem, type World } from '../data/store';
+import { byId, departmentOf, departmentNames, inventory, offerFor, ottoLink, selectItems, type Department, type Sort, type StoreItem, type World } from '../data/store';
 import { ottoOffers } from '../data/otto-offers';
 import { addCartButton } from './cart';
 import { testPrices, hasTestPrice, shippingCents } from '../data/checkout';
@@ -19,7 +19,7 @@ export function offerLink(p: StoreItem, className: string) {
 }
 
 export function priceText(p: StoreItem) {
-  return hasTestPrice(p.id) ? money.format(testPrices[p.id] / 100) : 'Ausstellungsstück';
+  return hasTestPrice(p.id) ? money.format(testPrices[p.id] / 100) : 'comparisonOnly' in p ? 'Vergleich' : 'Ausstellungsstück';
 }
 
 export function unitPrice(p: StoreItem) {
@@ -51,7 +51,7 @@ function productCard(p: StoreItem) {
       <img src="${photo(p)}" alt="" width="640" height="480" loading="lazy" decoding="async"></button>${favoriteButton(p)}</div>
     <div class="card-info"><span class="card-maker">${p.maker}</span>
       <h3><button data-product="${p.id}">${p.name}</button></h3><p class="card-kind">${p.kind}</p>
-      <div class="card-commerce"><div><strong>${priceText(p)}</strong>${unitPrice(p)}<small>${sellable ? 'Testpreis' : 'Autohaus'}</small></div>
+      <div class="card-commerce"><div><strong>${priceText(p)}</strong>${unitPrice(p)}<small>${sellable ? 'Testpreis' : departmentNames[departmentOf(p)]}</small></div>
       ${sellable ? addCartButton(p.id, 'buy-small') : `<button class="buy-small" data-product="${p.id}">3D-Ansicht ${icon('Box', 16)}</button>`}</div>
     </div></article>`;
 }
@@ -152,7 +152,7 @@ export function mountStore(root: HTMLElement) {
     body.innerHTML = items.length ? `<p>Übernimm deine gemerkten Artikel in den gemeinsamen Warenkorb.</p>
       <ul>${items.map(p => `<li><div class="saved-item">${compactProduct(p)}<button class="remove-saved" data-save="${p.id}"
         aria-label="${p.name} entfernen">${icon('Trash2', 17)}</button></div>
-        <div class="saved-offer"><div><strong>${priceText(p)}</strong>${unitPrice(p)}<small>${hasTestPrice(p.id) ? 'Testpreis' : 'Autohaus'}</small></div>${addCartButton(p.id, 'buy-small')}</div></li>`).join('')}</ul><button class="primary list-cart-open" data-cart-open>${icon('ShoppingBag', 18)} Warenkorb öffnen</button>` :
+        <div class="saved-offer"><div><strong>${priceText(p)}</strong>${unitPrice(p)}<small>${hasTestPrice(p.id) ? 'Testpreis' : departmentNames[departmentOf(p)]}</small></div>${addCartButton(p.id, 'buy-small')}</div></li>`).join('')}</ul><button class="primary list-cart-open" data-cart-open>${icon('ShoppingBag', 18)} Warenkorb öffnen</button>` :
       `<div class="empty-list">${icon('Heart', 35)}<h3>Deine Einkaufsliste ist leer</h3><p>Tippe am Artikel auf das Herz, um ihn hier zu speichern.</p>
         <button class="primary" data-browse>Sortiment entdecken</button></div>`;
     updateButtons();

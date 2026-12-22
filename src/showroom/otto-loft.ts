@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ottoNeon } from './otto-neon';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { buildOttoProduct, type OttoProductId } from './otto-products';
 import { finish, painted, v } from './product-geometry';
@@ -18,7 +19,7 @@ function notify(group:THREE.Group) {
   (group as THREE.Object3D<THREE.Object3DEventMap & {assetsready:{}} >).dispatchEvent({type:'assetsready'});
 }
 
-function dimensionalSign(room:THREE.Group, onHalo:(material:THREE.MeshBasicMaterial)=>void) {
+function dimensionalSign(room:THREE.Group, onLight:(set:(dim:boolean)=>void)=>void) {
   new SVGLoader().load('/brand/otto.svg',svg=>{
     const shapes=svg.paths.filter(path=>{
       const style=path.userData?.style;
@@ -33,25 +34,13 @@ function dimensionalSign(room:THREE.Group, onHalo:(material:THREE.MeshBasicMater
     // Keep the bevel and extrusion in physical millimetres, independent of the SVG viewBox.
     const letters=new THREE.ExtrudeGeometry(shapes,{depth:.044/s,bevelEnabled:true,bevelThickness:.004/s,bevelSize:.003/s,bevelSegments:2,curveSegments:18});
     letters.translate(-center.x,-center.y,0);
-    const object=new THREE.Mesh(letters,finish('#EB001F',.32,.08));
-    object.scale.set(s,-s,s); object.rotation.y=Math.PI/2;object.position.set(-6.40,y,3.32-x);object.castShadow=true;room.add(object);
-    const padding=.21;
-    const halo=painted(1024,Math.max(128,Math.round(1024*(h+2*padding)/(w+2*padding))),c=>{
-      const canvas=c.canvas, px=canvas.width/(w+2*padding), ratio=px*s;
-      c.translate(canvas.width/2-center.x*ratio,canvas.height/2-center.y*ratio);
-      c.scale(ratio,ratio);
-      c.fillStyle='#ffae70';c.shadowColor='#ff894c';c.shadowBlur=27;
-      for(const shape of shapes) {
-        c.beginPath();
-        for(const loop of [shape,...shape.holes]){
-          const pts=loop.getPoints(20);
-          pts.forEach((point,i)=>{if(i)c.lineTo(point.x,point.y);else c.moveTo(point.x,point.y);});c.closePath();
-        }
-        c.fill('evenodd');
-      }
-    });
-    const lit=new THREE.Mesh(new THREE.PlaneGeometry(w+2*padding,h+2*padding),new THREE.MeshBasicMaterial({map:halo,transparent:true,opacity:.58,depthWrite:false}));
-    lit.rotation.y=Math.PI/2;lit.position.set(-6.475,y,3.32-x);room.add(lit);onHalo(lit.material);notify(room);
+    const neon=ottoNeon(shapes,center,w,h,s);
+    const object=new THREE.Mesh(letters,[neon.face,neon.sides]);
+    object.scale.set(s,-s,s);object.castShadow=true;
+    for(const [mesh,depth] of [[object,-6.40],[neon.glow,-6.47],[neon.rim,-6.348]] as const){
+      mesh.rotation.y=Math.PI/2;mesh.position.set(depth,y,3.32-x);room.add(mesh);
+    }
+    onLight(neon.setLight);notify(room);
   },undefined,()=>notify(room));
 }
 
@@ -116,8 +105,8 @@ export function buildOttoLoft():RoomScene {
   for(let i=1;i<points.length;i++)trace.add(new THREE.LineCurve3(points[i-1],points[i]));
   const reveal=new THREE.Mesh(new THREE.TubeGeometry(trace,170,.016,8,false),new THREE.MeshBasicMaterial({color:'#ffdd97',toneMapped:false}));group.add(reveal);
   let evening=false, candle=false;
-  let halo:THREE.MeshBasicMaterial | undefined;
-  dimensionalSign(group,mat=>{halo=mat;mat.opacity=evening?.94:.58;});
+  let signLight:((dim:boolean)=>void)|undefined;
+  dimensionalSign(group,set=>{signLight=set;set(evening||candle);});
 
   // Backlit wood alcove and a framed Hamburg cityscape behind the central seating.
   for (let i=-28;i<=28;i++) {
@@ -295,7 +284,7 @@ export function buildOttoLoft():RoomScene {
     linen.color.set(on?'#c5ceda':'#f9edda');
     clearlight.color.set(fire?'#ad7144':on?'#ffd89c':'#fff1d2');
     (reveal.material as THREE.MeshBasicMaterial).color.set(on?'#ffc77d':'#ffdd97');
-    if(halo)halo.opacity=on?.94:.58;
+    signLight?.(on||fire);
     for(const entry of lampMaterials){
       if(on)entry.material.emissive.set('#ffbf72');else entry.material.emissive.copy(entry.emissive);
       entry.material.emissiveIntensity=fire?.08:on?entry.eveningPower:entry.power;
