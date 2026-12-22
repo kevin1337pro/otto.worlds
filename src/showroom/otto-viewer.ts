@@ -24,6 +24,7 @@ interface StoreOptions {
   onPosition:(x:number,z:number,yaw:number,zone:StoreZone)=>void;
   onGuide:(destination:StoreZone|'floor'|undefined,metres:number)=>void;
   onRex?:(x:number,z:number,visible:boolean)=>void;
+  onResolution?:(ultra:boolean)=>void;
   onReady?:()=>void;
 }
 
@@ -124,7 +125,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   ]);
   const group = room.group;
   const rex=room.rex;
-  const follow=rexCamera(room.collisions);
+  const follow=rex?rexCamera(room.collisions,rex.route):undefined;
   if (!container.isConnected||!container.closest('dialog')?.open) {
     hdr?.dispose();room.dispose();disposeScene(group);
     return;
@@ -136,6 +137,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   let ultra=supported && !matchMedia('(pointer:coarse)').matches;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  let explicitQuality=false, scaledForRex=false, slowFrames=0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -149,7 +151,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   scene.add(reflection);
   group.updateMatrixWorld(true);
   const lighting = illuminate(scene, renderer,hdr);
-  const camera = new THREE.PerspectiveCamera(56, 1, .045, 120);
+  const camera = new THREE.PerspectiveCamera(56, 1, .105, 85);
   camera.rotation.order = 'YXZ';
   const film=storeCamera(renderer,scene,camera);
   const orbit = new OrbitControls(camera, canvas);
@@ -180,8 +182,9 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   const productRoots = new Map(room.anchors.map(anchor => [anchor.object as THREE.Object3D, anchor.id]));
   function productOf(object: THREE.Object3D | null): string | undefined {
     while (object && object !== group) {
-      const id = productRoots.get(object);
-      if (id) return id;
+      // The same item can also be selected via its price ticket or transparent hit area.
+      const id = productRoots.get(object) ?? object.userData.productId;
+      if (id && byId.has(id)) return id as string;
       object = object.parent;
     }
   }
@@ -345,15 +348,25 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
       return;
     }
     const dt = Math.max(.001,Math.min((time - previousTime) / 1000, .08));
+    // On slow GPUs, avoid replaying the follow shot in slow motion. Ignore
+    // isolated upload/compilation spikes and honour an explicit 4K selection.
+    if(mode==='rex' && ultra && !explicitQuality && !paused && previousRexTime){
+      slowFrames=Math.max(0,slowFrames+(dt>1/24 ? 1 : -2));
+      if(slowFrames>=24){
+        scaledForRex=true;ultra=false;
+        options.onResolution?.(false);
+        resize();
+      }
+    }
     const beforeX=camera.position.x, beforeZ=camera.position.z;
     previousTime = time;
     const rexActive=rex && (exhibit || mode==='rex');
     if(rex){
-      const seconds=previousRexTime?Math.min(.4,(time-previousRexTime)/1000):0;
+      const seconds=previousRexTime?Math.min(mode==='rex'?.08:.4,(time-previousRexTime)/1000):0;
       previousRexTime=time;
       if(rexActive && !paused)rex.update(seconds);
       const {center,look}=rex.state;
-      if(mode==='rex')follow.update(camera,center,look,dt);
+      if(mode==='rex')follow?.update(camera,center,look,dt,rex.state.distance,rex.state.snout);
       // Avoid looking through the rib cage while freely walking across its path.
       const distance=camera.position.distanceToSquared(center)-camera.position.y**2;
       rex.group.visible=!!rexActive && (mode==='rex'||
@@ -365,8 +378,10 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
       }
     }
     const {x,z}=camera.position;
-    const a=rexActive && rex.state.coffee?doorOpening(opening,0,thresholdZ,dt):doorOpening(opening,x,z,dt);
-    const b=rexActive && rex.state.dealer?doorOpening(dealerOpening,dealerGate.x,dealerGate.z,dt,true):doorOpening(dealerOpening,x,z,dt,true);
+    const atCoffee=mode==='rex' && Math.hypot(x,z-thresholdZ)<3.75;
+    const atDealer=mode==='rex' && Math.hypot(x-dealerGate.x,z-dealerGate.z)<3.75;
+    const a=atCoffee || (rexActive && rex.state.coffee)?doorOpening(opening,0,thresholdZ,dt):doorOpening(opening,x,z,dt);
+    const b=atDealer || (rexActive && rex.state.dealer)?doorOpening(dealerOpening,dealerGate.x,dealerGate.z,dt,true):doorOpening(dealerOpening,x,z,dt,true);
     if(a!==opening||b!==dealerOpening) {
       opening=a;dealerOpening=b;
       room.door.setOpening(a);room.dealerDoor.setOpening(b);requestFrame();
@@ -427,7 +442,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
 
   function renderView(){
     const {x,z}=camera.position;
-    reflection.visible=x>5.5 && z>-5.3;
+    reflection.visible=x>5.5 && z>-5.3 && z<19;
     film.render();
   }
 
@@ -463,7 +478,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     clearMotion();cancelRoute();
     // Start the animal in the atrium instead of across the coffee bar sightline.
     rex?.reset(mode==='rex'?options.start:'atrium');previousRexTime=0;
-    if(mode==='rex')follow.reset();
+    if(mode==='rex')follow?.reset();
     else if(mode==='walk'){
       current=options.start;
       setPose(options.entrance==='lift'?liftView:options.entrance==='gate'?doorView:views[current]);
@@ -482,8 +497,14 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     if(mode==='walk')savedPose={pos:camera.position.clone(),rot:camera.rotation.clone()};
     clearMotion();cancelRoute();
     mode=view;orbit.enabled=mode==='orbit';
+    slowFrames=0;
+    if(scaledForRex){
+      scaledForRex=false;ultra=true;
+      options.onResolution?.(true);
+      resize();
+    }
     if(orbit.enabled)overview();
-    else if(mode==='rex')follow.reset();
+    else if(mode==='rex')follow?.reset();
     else if(savedPose){
       camera.position.copy(savedPose.pos);camera.rotation.copy(savedPose.rot);
     }
@@ -571,7 +592,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
     gesture.distance += Math.hypot(dx, dy);
     gesture.x = e.clientX; gesture.y = e.clientY;
-    if(mode==='rex' && !multipleTouches){follow.drag(dx,dy);requestFrame();return;}
+    if(mode==='rex' && !multipleTouches){follow?.drag(dx,dy);requestFrame();return;}
     if (mode !== 'walk' || multipleTouches) return;
     camera.rotation.y -= dx * .0035;
     camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x - dy * .0035, -1.2, 1.13);
@@ -606,7 +627,7 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
   function resize() {
     width = Math.max(container.clientWidth, 1);
     height = Math.max(container.clientHeight, 1);
-    const [w,h]=pixelDimensions(width,height,ultra,window.devicePixelRatio||1,maxEdge);
+    const [w,h]=pixelDimensions(width,height,ultra,scaledForRex?Math.min(window.devicePixelRatio||1,1.25):window.devicePixelRatio||1,maxEdge);
     if(w!==canvas.width || h!==canvas.height)renderer.setSize(w,h,false);
     camera.aspect = width / height;
     camera.fov = camera.aspect < .85 ? 76 : camera.aspect < 1.32 ? 69 : 56;
@@ -615,6 +636,8 @@ export async function createStoreViewer(container: HTMLElement, options: StoreOp
     requestFrame();
   }
   function setUltra(active:boolean) {
+    explicitQuality=true;
+    scaledForRex=false;
     ultra=supported && active;
     resize();
   }

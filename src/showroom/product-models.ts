@@ -47,6 +47,11 @@ export function loadAtelierModels() {
 
 /** One product source for shop displays, studio inspection and catalogue photography. */
 export async function loadProductModel(id: string, materials: Materials): Promise<Group> {
+  if (id.startsWith('tool-') || id.startsWith('perfume-')) {
+    const {boutiqueProduct}=await import('./boutique-products');
+    const product=boutiqueProduct(id);
+    if(product)return product;
+  }
   if (id.startsWith('coffee-')) {
     const machine=coffeeMachineModel(id);
     if(machine)return machine;

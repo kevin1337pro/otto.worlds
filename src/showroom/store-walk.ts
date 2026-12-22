@@ -1,12 +1,15 @@
+import { entranceHalfWidth, shopDepth, shopHalfWidth, southShops, southWall, type SouthShop } from './store-plan';
 import type { Box2 } from 'three';
 import { atelierCanStand, atelierZone, dealerGate, type AtelierZone } from './atelier-walk';
 
-export type StoreZone = AtelierZone | 'loft' | 'atrium' | 'kitchen';
+export type StoreZone = AtelierZone | SouthShop | 'loft' | 'atrium' | 'kitchen';
 export type Point = [x:number, z:number];
 export const loftOrigin: Point = [17,-9.72];
 // [eye x, eye z, target x, target z, target height] in the continuous store.
 export const views: Record<StoreZone, [number,number,number,number,number]> = {
-  atrium:[17,14.83,17,-4,3.45], loft:[17,-5.52,17,-12.1,1.4],
+  tools:[southShops.tools,southWall+.38,southShops.tools,24.5,1.58],
+  perfume:[southShops.perfume,southWall+.38,southShops.perfume,24.5,1.59],
+  atrium:[16.39,15.64,17,-4,4.27], loft:[17,-5.52,17,-12.1,1.4],
   kitchen:[21.1,14.06,21.1,10.65,1.21], electronics:[1.75,5.9,1.75,13.8,1.05],
   coffee:[.45,2.75,.15,-1,1.3], dealership:[-9.15,16.4,-16,16.85,1.1],
 };
@@ -14,14 +17,18 @@ export const doorView:typeof views.atrium = [dealerGate.x+2.08,dealerGate.z,-7,d
 export const liftView:typeof views.atrium = [-12.05,17.95,-16.65,22.65,1.18];
 export function zoneAt(x:number,z:number): StoreZone {
   if(x < 5.99) return atelierZone(z,x);
+  if(z >= southWall) return x<17?'tools':'perfume';
   if(z < -4.7) return 'loft';
   return x >= 19.25 ? 'kitchen' : 'atrium';
 }
 
 export function walkable(x:number,z:number,blocks:Box2[],door=1,dealer=1) {
-  // 22 cm body clearance. The same apertures are cut out of the three interior walls.
+  // 22 cm body clearance. The same apertures are cut out of the interior walls.
   if (x<4.76) return atelierCanStand(x,z,blocks,door,dealer);
-  const within = (x>=6.22 && x<=27.77 && z>=-4.48 && z<=18.07)
+  const shopDist=Math.abs(x-(x<17?southShops.tools:southShops.perfume));
+  const within = (shopDist<=shopHalfWidth-.22 && z>=southWall+.22 && z<=southWall+shopDepth-.22)
+    || (shopDist<=entranceHalfWidth-.22 && z>=18.06 && z<=southWall+.23)
+    || (x>=6.22 && x<=27.77 && z>=-4.48 && z<=18.07)
     || (x>=10.73 && x<=23.27 && z>=-14.49 && z<=-4.92)
     || (x>=12.62 && x<=21.38 && z>=-4.95 && z<=-4.44)
     || (x<=6.24 && z>=.48 && z<=3.02)

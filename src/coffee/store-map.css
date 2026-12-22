@@ -70,7 +70,7 @@
 .store-map .sm-places { display: none; }
 .store-map[data-expanded="true"] .sm-places {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 5px;
   padding: 8px;
   border-top: 1px solid #dfd9cf;
@@ -105,4 +105,8 @@
   .store-map[data-expanded="true"] { width: 255px; }
   .store-map[data-expanded="true"] .sm-plan { height: min(135px, 32dvh); }
   .store-map .sm-places button { min-height: 31px; }
+}
+
+@media (max-width: 432px) {
+  .store-map[data-expanded="true"] .sm-places {grid-template-columns: repeat(2, minmax(0,1fr));}
 }

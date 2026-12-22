@@ -25,11 +25,13 @@ export function buildAtelierDoor(dealer = false) {
       box(group,w,4.12,.07,x,2.06,.045,facing);
       box(group,w,.09,.025,x,.045,-.107,trim);
     }
-    box(group,.065,height,.18,side*(half+.0325),height/2,0,steel);
+    // The jamb stands proud of both wall skins. The head rail alone owns
+    // the horizontal joint, so the two faces cannot compete in the depth buffer.
+    box(group,.076,height-.049,.25,side*(half+.038),(height-.049)/2,0,steel);
   }
   if (!dealer) box(group,half*2,4.12-height,.14,0,(height+4.12)/2,0,green);
-  box(group,half*2+.15,.12,.24,0,height+.02,0,steel);
-  box(group,half*2+.04,.014,.19,0,.007,0,trim);
+  box(group,half*2+.18,.12,.27,0,height+.02,0,steel);
+  box(group,half*2-.006,.018,.29,0,.009,0,trim);
   function destination(text:string,marketSide:boolean) {
     const canvas=document.createElement('canvas');canvas.width=960;canvas.height=180;
     const c=canvas.getContext('2d')!;
@@ -39,23 +41,23 @@ export function buildAtelierDoor(dealer = false) {
     c.fillStyle=entrance?'#202725':'#fff9e7';c.textAlign='center';c.textBaseline='middle';c.font='600 76px Arial';c.fillText(text,480,83);
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(entrance?2.65:2.07,entrance?.5:.39),new THREE.MeshBasicMaterial({map:texture}));
-    sign.rotation.y=marketSide?0:Math.PI;sign.position.set(0,entrance?2.90:2.95,marketSide?.115:-.115);group.add(sign);
+    sign.rotation.y=marketSide?0:Math.PI;sign.position.set(0,entrance?2.90:2.95,marketSide?.152:-.152);group.add(sign);
   }
   destination('OTTO TECHNIK',false);
   destination(dealer ? 'AUTOHAUS' : 'OTTO KAFFEEBAR',true);
   if (dealer) {
     const amber=new THREE.MeshBasicMaterial({color:'#ffcb50',toneMapped:false});
-    for (const side of [-1,1]) box(group,.055,height,.028,side*(half+.035),height/2,.114,amber);
+    for (const side of [-1,1]) box(group,.055,height-.055,.02,side*(half+.038),(height-.055)/2,.136,amber);
     box(group,2*half+.12,.055,.028,0,height+.025,.14,amber);
     box(group,.19,.046,.08,0,height+.035,.14,steel);
     box(group,.05,.011,.008,0,height+.035,.184,line);
   }
   const leaves=[-1,1].map(side=>{
     const leaf=new THREE.Group();group.add(leaf);
-    box(leaf,half-.046,height-.12,.023,0,height/2,0,glass);
-    for(const x of [-(half-.038)/2,(half-.038)/2]) box(leaf,.038,height,.044,x,height/2,0,steel);
-    for(const y of [.045,height-.042]) box(leaf,half,.084,.045,0,y,0,steel);
-    box(leaf,half-.055,.014,.035,0,1.15,0,line);
+    box(leaf,half-.072,height-.18,.018,0,height/2,0,glass);
+    for(const x of [-(half-.046)/2,(half-.046)/2]) box(leaf,.038,height-.187,.044,x,height/2-.012,0,steel);
+    for(const y of [.058,height-.084]) box(leaf,half-.008,.079,.053,0,y,0,steel);
+    box(leaf,half-.083,.014,.035,0,1.15,0,line);
     leaf.position.x=side*half/2;
     return {side,leaf};
   });

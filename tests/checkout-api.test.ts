@@ -210,7 +210,7 @@ test('signed-in history contains only the shopper’s successful orders and prot
   assert.deepEqual(pageB.orders.map(order => order.reference), [otherReceipt.reference]);
 });
 
-test('a mixed cart from all five departments appears as one order with one shipping charge in its owner’s history', async t => {
+test('a mixed cart from all seven departments appears as one order with one shipping charge in its owner’s history', async t => {
   const { sqlite, env } = database();
   t.after(() => sqlite.close());
 
@@ -218,7 +218,9 @@ test('a mixed cart from all five departments appears as one order with one shipp
     { id: 'kitchen-artisan-red', quantity: 1, department: 'kitchen' },
     { id: 'moka-express', quantity: 2, department: 'coffee' },
     { id: 'otto-sofa', quantity: 1, department: 'loft' },
+    { id: 'perfume-rose', quantity: 2, department: 'perfume' },
     { id: 'stream-deck-mini', quantity: 1, department: 'electronics' },
+    { id: 'tool-drill', quantity: 1, department: 'tools' },
     { id: 'wd3', quantity: 1, department: 'dealership' },
   ];
   const expectedLines = selection.map(line => ({
@@ -231,6 +233,8 @@ test('a mixed cart from all five departments appears as one order with one shipp
   }, identity(accountA)), env);
   assert.equal(response.status, 200);
   const receipt = await response.json();
+  assert.equal(receipt.totalCents, subtotalCents + shippingCents);
+  assert.deepEqual(receipt.items, expectedLines.map(({ department, ...line }) => line));
 
   const { orders } = await history(env, accountA);
   assert.equal(orders.length, 1);

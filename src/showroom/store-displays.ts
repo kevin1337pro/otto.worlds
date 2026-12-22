@@ -182,23 +182,24 @@ export function storeDisplays(m:Materials) {
       round(fittings,.105,.105,.035,m.walnut,26.88,1.25+.07*(i%3),n);
     }
   }
-  island(22.46,3.31,5.27,'Küchenstudio',timber);
+  island(22.46,2.1,5.27,'Küchenstudio',timber);
   for(const [i,id] of kitchen.entries()){
     const x=20.58+i*1.23;
-    product(id,createKitchenProduct(id),x,3.26,1.052,.08);
-    shopLabel(group,byId.get(id)!.name,byId.get(id)!.maker,x,.971,4.081,.57,0,id);
+    product(id,createKitchenProduct(id),x,2.05,1.052,.08);
+    shopLabel(group,byId.get(id)!.name,byId.get(id)!.maker,x,.971,2.871,.57,0,id);
+    if(i===0)continue; // Leave the gift area and the path around the fir clear.
     // Stacked retail boxes with the brand and matching artwork printed on each face.
     const texture=new T.TextureLoader().load('/catalog/'+id+'.webp',()=>group.dispatchEvent({type:'assetsready'}));
     texture.colorSpace=T.SRGBColorSpace;
     const face=new T.MeshBasicMaterial({map:texture,toneMapped:false});
-    for(let row=0;row<(i===0?1:2);row++)for(const dz of [0,.49]){
+    for(let row=0;row<2;row++)for(const dz of [0,.49]){
       const z=5.77+dz;
       box(x,.223+row*.444,z,1.13,.436,.466,sand,.012);
       mesh(fittings,new T.PlaneGeometry(.53,.4),face,x,.22+row*.444,z+.235);
       box(x-.49,.22+row*.444,z+.236,.053,.432,.002,enamel);
     }
   }
-  block(22.42,6.006,4.87,1.02);
+  block(23.04,6.006,3.62,1.02);
   // A second staged seating group and reading lamps in the window.
   box(11.76,.013,4.35,6.85,.022,4.5,m.rug,.01);
   product('otto-sofa',createOttoProduct('otto-sofa'),11.64,3.07,.028,.03);

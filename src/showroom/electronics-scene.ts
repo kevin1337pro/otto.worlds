@@ -236,27 +236,27 @@ export function buildElectronicsRoom(m:Materials):RoomScene {
   }
   panel(12,14,charcoal,0,4.12,11.3,0,Math.PI/2);
   for(const [a,b] of [[4.3,8.2],[11.8,18.3]]) {
-    panel(b-a,4.12,white,6,2.06,(a+b)/2,-Math.PI/2);
-    box(.045,.16,b-a,charcoal,5.965,.081,(a+b)/2);
-    box(.046,.045,b-a,coral,5.965,2.64,(a+b)/2);
-    box(.07,.25,b-a,charcoal,5.95,2.79,(a+b)/2);
+    panel(b-a,4.12,white,5.811,2.06,(a+b)/2,-Math.PI/2);
+    box(.045,.16,b-a,charcoal,5.783,.081,(a+b)/2);
+    box(.046,.045,b-a,coral,5.782,2.64,(a+b)/2);
+    box(.07,.25,b-a,charcoal,5.771,2.79,(a+b)/2);
   }
-  panel(3.6,.77,white,6,3.735,10,-Math.PI/2);
-  panel(2.3,.61,lettering('Galerie','OTTO WORLD'),5.96,3.72,10,-Math.PI/2);
+  panel(3.6,.77,white,5.811,3.735,10,-Math.PI/2);
+  panel(2.3,.61,lettering('Galerie','OTTO WORLD'),5.795,3.72,10,-Math.PI/2);
   const beforeGate = dealerGate.z - doorHalfWidth, afterGate = dealerGate.z + doorHalfWidth;
   for (const [from,to] of [[4.3,beforeGate],[afterGate,18.3]]) {
     const length=to-from, center=(to+from)/2;
-    panel(length,4.12,white,dealerGate.x,2.06,center,Math.PI/2);
+    panel(length,4.12,white,dealerGate.x+.044,2.06,center,Math.PI/2);
     box(.045,.16,length,charcoal,-5.965,.081,center);
     box(.046,.045,length,coral,-5.965,2.64,center);
     box(.07,.25,length,charcoal,-5.95,2.79,center);
   }
-  panel(2*doorHalfWidth,4.12-doorHeight,white,dealerGate.x,(4.12+doorHeight)/2,dealerGate.z,Math.PI/2);
+  panel(2*doorHalfWidth,4.12-doorHeight,white,dealerGate.x+.044,(4.12+doorHeight)/2,dealerGate.z,Math.PI/2);
   panel(12,4.12,slate,0,2.06,18.3,Math.PI);
   for(const side of [-1,1]){
     panel(1,4.12,white,side*5.5,2.06,4.3);
     for(let z=5.6;z<18.2;z+=2.35) {
-      if (side>0 ? z<8.2 || z>11.8 : z<beforeGate || z>afterGate) box(.024,2.50,.018,trims,side*5.962,1.39,z);
+      if (side>0 ? z<8.2 || z>11.8 : z<beforeGate || z>afterGate) box(.024,2.50,.018,trims,side>0?5.796:-5.94,1.39,z);
     }
   }
   box(11.93,.18,.16,charcoal,0,.09,18.21);

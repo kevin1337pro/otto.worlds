@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { Vector3, Mesh } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { animateRex, rexScale } from '../src/showroom/rex';
-import { zoneAt } from '../src/showroom/store-walk';
+import { entranceHalfWidth, southShops, southWall, treeSite } from '../src/showroom/store-plan';
+import { rexRoute } from '../src/showroom/rex-route';
+import { views, zoneAt } from '../src/showroom/store-walk';
 
 async function rig(){
   // Retain every original joint, triangle and animation channel in Node. Browser
@@ -38,25 +40,36 @@ test('the original walk clip drives the scaled skeleton and its attached fleece 
   rex.dispose();
 });
 
-test('the animated hat and back pass beneath the two sliding door lintels',async()=>{
+test('the animated skeleton clears both sliding lintels, the Christmas tree and both boutique fronts',async()=>{
   const {rex,model}=await rig();
   const parts:Mesh[]=[];
   model.traverse(o=>{if(o instanceof Mesh)parts.push(o);});
   const position=new Vector3(),zones=new Set<string>();
   const crossings=[0,0];
+  const shops=Object.values(southShops);
+  const reach=shops.map(()=>0);
+  const circuit=rexRoute([]).length;
   let total=0;
   const last=rex.state.center.clone();
-  for(let i=0;i<2200 && total<138;i++){
+  for(let i=0;i<2400 && total<circuit+.3;i++){
     rex.update(.098);
     const {center,coffee,dealer}=rex.state;
     total+=last.distanceTo(center);last.copy(center);
     zones.add(zoneAt(center.x,center.z));
-    if(!coffee && !dealer)continue;
+    const boutique=shops.findIndex(x=>Math.abs(center.x-x)<4.8 && center.z>southWall-4.1);
+    const tree=Math.hypot(center.x-treeSite.x,center.z-treeSite.z)<5.9;
+    if(boutique>=0)reach[boutique]=Math.max(reach[boutique],rex.state.snout.z-southWall);
+    if(!coffee && !dealer && boutique<0 && !tree)continue;
     for(const part of parts){
       const attr=part.geometry.getAttribute('position');
-      for(let j=0;j<attr.count;j+=47){
+      for(let j=0;j<attr.count;j+=boutique>=0?7:37){
         position.fromBufferAttribute(attr,j).applyMatrix4(part.matrixWorld);
         const {x,y,z}=position;
+        if(boutique>=0 && Math.abs(z-southWall)<.165){
+          assert.ok(Math.abs(x-shops[boutique])<entranceHalfWidth && y<3.64,
+            `${part.name} crosses the boutique front at ${x}/${y}/${z}`);
+        }
+        if(tree)assert.ok(Math.hypot(x-treeSite.x,z-treeSite.z)>treeSite.radius,`${part.name} brushes the tree`);
         if((coffee && Math.abs(z-4.3)<.13 && Math.abs(x)<1.15)
           || (dealer && Math.abs(x+6)<.13 && Math.abs(z-16.85)<1.15)){
           assert.ok(y<2.54,`${part.name} at ${x}/${z} reached ${y} m`);
@@ -65,7 +78,8 @@ test('the animated hat and back pass beneath the two sliding door lintels',async
       }
     }
   }
-  assert.equal(zones.size,6);
+  assert.deepEqual([...zones].sort(),Object.keys(views).sort());
+  for(const depth of reach)assert.ok(depth>.72,`Snout reaches ${depth} m into the doorway`);
   assert.ok(crossings.every(n=>n>0));
   rex.dispose();
 });

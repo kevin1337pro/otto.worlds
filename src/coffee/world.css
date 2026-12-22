@@ -383,7 +383,11 @@ footer { font-size: .875rem; }
 .specimen.show-photo [data-photo] {bottom:15px;background:#222;color:white}
 .original-link {font-weight:690;color:#b5001b;display:inline-flex;gap:6px;align-items:center}
 #tour .stage-status {font-size:1.04rem; font-weight:640}
-@media(min-width:950px) and (max-width:1130px){.world-tabs button{padding:10px 15px}}
+@media(max-width:1360px){
+  .world-tabs {gap:7px;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .world-tabs button {padding:10px 13px;flex-shrink:0}
+}
+@media(min-width:951px) and (max-width:1170px){.world-tabs button{padding:10px 12px}.world-tabs button svg{display:none}}
 @media(max-width:950px){
   .world-controls{gap:12px}
   .world-tabs { gap:6px }
@@ -400,6 +404,10 @@ footer { font-size: .875rem; }
 }
 @media(max-width:650px){
   .world-copy{max-width:84%}
+  [data-area=tools] .world-copy h1 {font-size:clamp(1.86rem,9.3vw,2.95rem)}
+  :is([data-area=tools],[data-area=perfume]) .world-stage:not(.expanded) .world-backdrop::after {
+    background:linear-gradient(180deg,#100b08eb 0%,#180f0cce 34%,transparent 57%,transparent 75%,#160b07aa)
+  }
   .world-tabs button {flex:0 0 auto;min-width:80px}
   .world-tabs{padding-right:21px;mask-image:linear-gradient(to left,transparent,#000 6%)}
   .room-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -410,7 +418,7 @@ footer { font-size: .875rem; }
   .specimen .locate-item {left:10px}
   .specimen [data-photo], .specimen .locate-item {font-size:.82rem;padding:10px 13px}
   .otto-card::after {left:9px;top:10px;font-size:.7rem;padding:4px 8px}
-  [data-area=atrium] .world-stage:not(.expanded) .world-picture {left:25%;width:197%}
+  [data-area=atrium] .world-stage:not(.expanded) .world-picture {left:50%;width:197%}
   [data-area=atrium] .world-stage:not(.expanded) .world-backdrop::after {background:linear-gradient(159deg,#100700bc,#1f10041f 52%,transparent 66%),linear-gradient(transparent 68%,#1809008a)}
 }
 @media(max-width:370px){.specimen [data-photo],.specimen.show-photo [data-photo]{left:143px}.specimen [data-photo],.specimen .locate-item{padding-inline:7px}}

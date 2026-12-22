@@ -55,7 +55,7 @@ test('all six loft concepts have distinct pages for browsing similar OTTO produc
   assert.deepEqual(selectItems('loft', 'sofa elbe', 'featured').map(p => p.id), ['otto-sofa']);
 });
 
-test('the demo till uses the same item prices in all five departments', () => {
+test('the demo till uses the same item prices in all seven departments', () => {
   for (const items of Object.values(inventory)) {
     assert.ok(items.some(item => hasTestPrice(item.id)));
     for (const item of items) {
@@ -69,7 +69,7 @@ test('the demo till uses the same item prices in all five departments', () => {
 
 test('OTTO links lead to individual articles, and model-only previews stay separate from photographs', () => {
   const links=catalog.filter(p=>ottoLink(p)).map(p=>new URL(ottoLink(p)!));
-  assert.equal(links.length,18);
+  assert.equal(links.length,26);
   assert.equal(new Set(links.map(url=>url.href)).size,links.length);
   for(const url of links){
     assert.equal(url.origin,'https://www.otto.de');

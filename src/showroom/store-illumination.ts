@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { southShops,southWall,treeSite } from './store-plan';
 import { coffeeMachinePositions } from '../data/coffee-machines';
 import { candleLocations, type LightScene } from './atrium-lighting';
 
@@ -90,6 +91,29 @@ export function makeLightVolume(candle=false) {
     fixture(13.71,3.7,9.85,4,3.25);
     for(const x of [11.74,22.5])fixture(x,3.75,3.65,7,4.56);
   }
+  // Light from the string follows the fir's taper. Bounce onto the paper,
+  // the lower boughs and the polished floor, without a new overhead spotlight.
+  for(let tier=0;tier<7;tier++){
+    const r=1.77-.242*tier,n=12-tier;
+    for(let i=0;i<n;i++){
+      const a=2*Math.PI*i/n+.48*tier;
+      fixture(treeSite.x+Math.sin(a)*r,1.02+.89*tier,treeSite.z+Math.cos(a)*r,
+        tier===0?.37:.217,2.52,1,true);
+    }
+  }
+  for(const cx of Object.values(southShops)){
+    for(const dx of [-3.58,-1.72,1.72,3.58]){
+      for(const z of [1.35,3.55,5.28,7.02])fixture(cx+dx,4.0,southWall+z,2.76,4.68,1.3);
+      fixture(cx+dx,2.87,25.39,1.26,2.26,1,true);
+    }
+    for(const dx of [-1.72,1.72]){
+      for(const z of [3.55,5.28]){
+        fixture(cx+dx,2.39,southWall+z-.3,.98,2.48,1,true);
+        if(cx===southShops.tools)fixture(cx+dx*.74,1.97,southWall+z-.89,2.71,2.27,1,true);
+      }
+      fixture(cx+dx,3.68,southWall-.15,.72,3.45,1,true);
+    }
+  }
   // Pendant pair over coffee, warm recess lights, the four long aisle strips.
   for(const x of [-2.72,2.5])fixture(x,2.98,-2.83,6,3.78,1.35);
   for(const x of [-3.34,0,3.34])fixture(x,3.5,-3.85,2.9,3.21,1.2);
@@ -146,7 +170,7 @@ export function addShopLights(group:T.Group) {
             float energy=retailSample.a*retailSample.a*4.*retailGain;
             vec3 tint=vec3(1.,.748,.515);
             if(retailFlame>.5){
-              float hall=smoothstep(5.2,6.55,retailPosition.x)*smoothstep(-6.3,-4.55,retailPosition.z);
+              float hall=smoothstep(5.2,6.55,retailPosition.x)*smoothstep(-6.3,-4.55,retailPosition.z)*(1.-smoothstep(17.92,19.05,retailPosition.z));
               float pool=hall*(1.-smoothstep(1.45,2.25,retailPosition.y))*smoothstep(.06,.68,energy);
               float phase=dot(retailPosition.xz,vec2(1.3,1.85));
               energy*=1.+pool*(.033*sin(retailTime*6.8+phase)+.019*sin(retailTime*11.23-phase));

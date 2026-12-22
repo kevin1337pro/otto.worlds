@@ -131,10 +131,10 @@ export function buildDealership(model: THREE.Group, lift: THREE.Group | null): R
   panel(cx,height/2,north,width,height,plaster);
   const openingStart=dealerGate.z-doorHalfWidth, openingEnd=dealerGate.z+doorHalfWidth;
   for (const [start,end] of [[north,openingStart],[openingEnd,south]]) {
-    panel(east,height/2,(start+end)/2,end-start,height,plaster,-quarterTurn);
+    panel(east-.054,height/2,(start+end)/2,end-start,height,plaster,-quarterTurn);
     box(east-.06,.075,(start+end)/2,.08,.15,end-start,aluminum);
   }
-  panel(east,(height+doorHeight)/2,dealerGate.z,2*doorHalfWidth,height-doorHeight,plaster,-quarterTurn);
+  panel(east-.054,(height+doorHeight)/2,dealerGate.z,2*doorHalfWidth,height-doorHeight,plaster,-quarterTurn);
 
   // Slim structural and light rails leave the elevated façade line visible from the entrance.
   for (let i=0;i<6;i++) {
@@ -357,9 +357,8 @@ export function buildDealership(model: THREE.Group, lift: THREE.Group | null): R
     box(x,3.96,north+.08,available+.20,.095,.15,bronze);
     box(x,3.908,north+.133,available+.12,.012,.02,luminous);
   }
-  for(const z of [openingStart-.07,openingEnd+.07]) box(east-.07,doorHeight/2,z,.085,doorHeight,.045,bronze);
-  box(east-.07,doorHeight+.044,dealerGate.z,.085,.040,2*doorHalfWidth+.19,bronze);
-  counterOlive(group,deskX-1.43,1.125,deskZ+.035,1.07);
+  // Both jambs and the header are shared with the electronics department
+  // and supplied by buildAtelierDoor. A second outline would overlap them.
   contactFloor(group,[cx,cz,width,depth],.005,[[deskX,deskZ,4.34,1.02],[careX,careZ,4.06,.83],[couchX,couchZ,1.10,2.68],[couchX+1.69,couchZ,.31,.31],[standX,standZ,.61,.45]]);
 
   for (const [geometry,materials] of batches) {

@@ -1,10 +1,19 @@
 import { Box2, CatmullRomCurve3, Vector3 } from 'three';
+import { southShops, southWall, treeSite } from './store-plan';
 import { views, walkable, zoneAt, type Point, type StoreZone } from './store-walk';
+
+// The hip traces a shallow arc inside each south doorway. The leading neck
+// looks into the showroom while the tail still follows the wide atrium aisle.
+function shopVisit(x:number):Point[]{
+  const center=x-.277;
+  return [[center-1.10,16.09],[center-1.26,16.82],[center-1.03,17.72],
+    [center-.55,18.205],[center,18.395],[center+.56,18.205],[center+1.04,17.72],[center+1.26,16.82],[center+1.21,16.12]];
+}
 
 // The two narrow retail doors are approached along their normal. Grazing the jamb
 // with a long rigid nose needs more room than a point-sized navigation agent does.
 const itinerary:Point[]=[
-  [20.4,13.16],[18.58,13.04],[17.31,12.40],[17.70,10.75],[18.06,9.34],[17.75,8.48],[17.08,7.78],
+  [20.4,13.16],[18.58,13.04],[17.31,12.40],[17.70,10.75],[17.48,9.34],[16.95,8.50],[16.48,7.76],
   [16.30,7.02],[16.19,6.12],[16.48,5.00],[16.02,3.12],[14.06,2.27],[12.96,1.34],[12.88,-.43],
   [13.52,-2.36],[14.90,-4.58],[15.00,-6.49],[15.44,-7.80],[17.14,-8.43],
   [18.64,-7.76],[18.81,-6.46],[18.36,-5.30],[17.07,-4.17],[15.19,-3.18],
@@ -17,11 +26,13 @@ const itinerary:Point[]=[
   [-7.36,16.84],[-5.58,16.85],[-3.38,16.82],[-.65,16.82],[2.05,16.84],
   [3.12,16.84],[4.30,16.55],[4.76,15.81],[5.13,13.41],[5.12,12.36],
   [5.26,11.23],[5.83,10.39],[7.05,10.00],[9.55,9.88],[10.78,10.45],
-  [11.16,11.95],[11.43,13.67],[12.74,15.09],[14.83,15.73],[17.87,15.76],
-  [20.87,15.75],[22.08,15.17],[22.24,14.24],[21.52,13.50],
+  [11.07,11.94],[10.98,13.35],[10.24,14.68],...shopVisit(southShops.tools),
+  [12.73,15.16],[14.28,14.61],[17.08,14.60],[19.78,14.69],[21.18,15.02],
+  ...shopVisit(southShops.perfume),[24.69,15.2],[24.10,14.17],[22.99,13.63],[21.70,13.29],
 ];
 
-const stations:Partial<Record<StoreZone,Point>>={atrium:[17.08,7.78],loft:[16,-8.1],kitchen:[22.12,14.55],
+const stations:Partial<Record<StoreZone,Point>>={tools:[southShops.tools,southWall+.02],perfume:[southShops.perfume,southWall+.02],
+  atrium:[treeSite.x-3.10,treeSite.z-1.43],loft:[16,-8.1],kitchen:[22.12,14.55],
   coffee:[4.0,1.78],electronics:[-1.76,10],dealership:[-13.25,13.5]};
 
 function loop(points:Point[]){

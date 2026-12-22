@@ -36,7 +36,7 @@ export async function inspectProduct(host: HTMLElement, id: string) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(studio, 0.04);
   studio.dispose(); pmrem.dispose(); scene.environment = env.texture;
-  if (id.startsWith('otto-') || id.startsWith('kitchen-') || id.startsWith('coffee-')) {
+  if (id.startsWith('perfume-') || id.startsWith('tool-') || id.startsWith('otto-') || id.startsWith('kitchen-') || id.startsWith('coffee-')) {
     scene.environmentIntensity = .32;
     renderer.toneMappingExposure = .84;
   }

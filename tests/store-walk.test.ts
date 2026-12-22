@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Box2, Vector2 } from 'three';
 import { dealerGate, thresholdZ } from '../src/showroom/atelier-walk';
+import { entranceHalfWidth, shopDepth, shopHalfWidth, southShops, southWall, treeSite } from '../src/showroom/store-plan';
 import { doorView, liftView, routeBetween, views, walkable, zoneAt, type Point, type StoreZone } from '../src/showroom/store-walk';
 
 function box(left: number, near: number, right: number, far: number) {
@@ -16,9 +17,16 @@ function island(x: number, z: number, width: number, depth: number) {
 const fixtures = [
   ...[-3.55, 0, 3.55].map(x => box(x - .83, 7.52, x + .83, 15.68)),
   island(14.38, 10.28, 1.53, 4.11), island(21.1, 10.48, 4.79, 1.53),
-  island(22.46, 3.31, 5.27, 1.53), island(22.42, 6.006, 4.87, 1.02),
+  island(22.46, 2.1, 5.27, 1.53), island(23.04, 6.006, 3.62, 1.02),
   island(17,.215,5.76,2.53), island(13.45,9.94,.56,3.7), island(14.08,6.98,1.37,1.37),
   island(27.29, 6.8, 1.36, 17.35),
+  ...Object.values(southShops).flatMap(x => [-1, 1].map(side => {
+    const center = x + side * 1.74, z = southWall + 4.38;
+    return box(center - .61 - .22, z - 1.68 - .22, center + .61 + .22, z + 1.68 + .22);
+  })),
+  ...[[treeSite.radius + .22, 1.05], [1.05, treeSite.radius + .22], [1.78, 1.78]].map(([w, d]) =>
+    box(treeSite.x - w, treeSite.z - d, treeSite.x + w, treeSite.z + d)),
+
 ];
 
 function viewPoint(view: typeof views.atrium): Point {
@@ -39,9 +47,10 @@ function assertClearRoute(from: Point, to: Point) {
     }
     previous = next;
   }
+  return waypoints;
 }
 
-const departments: StoreZone[] = ['loft', 'kitchen', 'electronics', 'coffee', 'dealership'];
+const departments: StoreZone[] = ['loft', 'kitchen', 'electronics', 'coffee', 'dealership', 'tools', 'perfume'];
 const entrance = viewPoint(views.atrium);
 for (const name of departments) {
   test(`the furnished atrium connects to ${name} in both directions`, () => {
@@ -52,6 +61,38 @@ for (const name of departments) {
     assertClearRoute(destination, entrance);
   });
 }
+
+test('both south portals lead past their displays and keep the walls and shop windows closed', () => {
+  for (const [area, x] of Object.entries(southShops)) {
+    const aisle: Point = [x, southWall + 5.8];
+    assert.equal(zoneAt(...aisle), area);
+    assertClearRoute(entrance, aisle);
+    assertClearRoute(aisle, entrance);
+    for (const side of [-1, 1]) {
+      for (const z of [southWall - .2, southWall, southWall + .2]) {
+        assert.ok(walkable(x + side * (entranceHalfWidth - .3), z, fixtures));
+        assert.equal(walkable(x + side * (entranceHalfWidth + .3), z, fixtures), false);
+      }
+      assert.equal(walkable(x + side * 1.74, southWall + 4.38, fixtures), false);
+      assert.equal(walkable(x + side * shopHalfWidth, southWall + 3, fixtures), false);
+    }
+    assert.equal(walkable(x, southWall + shopDepth, fixtures), false);
+  }
+  const route = assertClearRoute(viewPoint(views.tools), viewPoint(views.perfume));
+  assert.ok(route.some(([, z]) => z < southWall), 'Visitors must return through the atrium between shops');
+});
+
+test('the Christmas tree rejects floor taps and leaves a clear detour around its branches and gifts', () => {
+  const { x, z, radius } = treeSite;
+  for (const [dx, dz] of [[0, 0], [radius, 0], [0, -radius], [-1.65, 1.65]]) {
+    const target: Point = [x + dx, z + dz];
+    assert.equal(walkable(...target, fixtures), false);
+    assert.deepEqual(routeBetween(entrance, target, fixtures), []);
+  }
+  const north: Point = [x, z - 2.6], south: Point = [x, z + 2.6];
+  assert.ok(assertClearRoute(north, south).length > 1);
+  assert.ok(assertClearRoute(south, north).length > 1);
+});
 
 test('the original door and lift links reach their viewing positions', () => {
   for (const view of [doorView, liftView]) assertClearRoute(entrance, viewPoint(view));
@@ -85,7 +126,7 @@ test('openings connect the gallery across its side walls and the loft portal', (
 test('navigation detours around shelving and kitchen islands and rejects obstructed destinations', () => {
   assertClearRoute([-2, 11], [1.75, 11]);
   assertClearRoute([21.1, 12.6], [21.1, 8.4]);
-  for (const point of [[0, 11], [3.55, 8], [21.1, 10.48], [22.46, 3.31], [5.99, 6.6]] as Point[]) {
+  for (const point of [[0, 11], [3.55, 8], [21.1, 10.48], [22.46, 2.1], [5.99, 6.6]] as Point[]) {
     assert.equal(walkable(...point, fixtures), false);
     assert.deepEqual(routeBetween(viewPoint(views.atrium), point, fixtures), []);
   }

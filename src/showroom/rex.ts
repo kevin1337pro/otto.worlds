@@ -79,11 +79,12 @@ export function animateRex(asset:Pick<GLTF,'scene'|'animations'>, blocks:T.Box2[
   const turn=new T.Quaternion(),foot=new T.Vector3();
   const poseNodes=[...tail,thorax,neck,atlas,jaw].filter((n):n is T.Object3D=>!!n);
   const saved=poseNodes.map(n=>n.quaternion.clone());
-  const state={center:body.position,snout:new T.Vector3(),heading:0,look:0,coffee:false,dealer:false};
+  const state={distance:0,center:body.position,snout:new T.Vector3(),heading:0,look:0,coffee:false,dealer:false};
   let distance=0,steps=0;
   const bearing=(s:number,back:number,ahead:number)=>heading(route.sample(s+ahead).sub(route.sample(s-back)));
   function pose(){
     const facing=bearing(distance,.39,1.31);
+    state.distance=distance;
     state.heading=facing;
     body.position.copy(route.sample(distance));
     body.rotation.y=facing+Math.PI/2;
@@ -144,7 +145,7 @@ export function animateRex(asset:Pick<GLTF,'scene'|'animations'>, blocks:T.Box2[
     pose();
   }
   reset('atrium');
-  return {group,state,reset,update,dispose(){mixer.stopAllAction();mixer.uncacheRoot(model);}};
+  return {group,state,route,reset,update,dispose(){mixer.stopAllAction();mixer.uncacheRoot(model);}};
 }
 
 // A missing exhibit must never prevent customers from opening the store.

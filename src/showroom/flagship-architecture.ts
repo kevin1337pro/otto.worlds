@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { finish, painted } from './product-geometry';
+import { entranceHalfWidth, southShops, southWall } from './store-plan';
 import { sequence } from './loft-surfaces';
 import { addFashionGalleries } from './flagship-fashion-gallery';
 import type { LightScene } from './atrium-lighting';
@@ -23,7 +24,7 @@ function brandSign(group:THREE.Group) {
     outline.computeBoundingBox();
     const bounds=outline.boundingBox!,center=bounds.getCenter(new THREE.Vector3()),width=bounds.max.x-bounds.min.x;
     outline.dispose();
-    const scale=5.65/width, geometry=new THREE.ExtrudeGeometry(shapes,{
+    const scale=4.88/width, geometry=new THREE.ExtrudeGeometry(shapes,{
       depth:.095/scale,bevelEnabled:true,bevelThickness:.006/scale,bevelSize:.006/scale,
       bevelSegments:3,curveSegments:18,
     });
@@ -182,8 +183,9 @@ export function buildArchitecture():THREE.Group {
   for(const [a,b,name] of [[.25,3.25,'Kaffeebar'],[8.2,11.8,'Technik']] as const){
     const w=b-a,z=(a+b)/2;
     box(5.91,5.675,z,.18,4.65,w,wall);
-    for(const edge of [a-.048,b+.048])box(6.05,1.675,edge,.24,3.35,.096,champagne);
-    box(6.055,3.39,z,.245,.080,w+.19,champagne);
+    for(const edge of [a-.052,b+.052])box(5.979,1.671,edge,.414,3.342,.116,champagne);
+    box(5.982,3.381,z,.416,.078,w+.223,champagne);
+    box(5.981,.008,z,.445,.016,w-.018,champagne);
     box(6.061,3.76,z,.15,.65,w+.17,bronze);
     plane(6.148,3.753,z,w*.76,.560,departmentSign(name,'#f8f2e6'),half);
   }
@@ -303,10 +305,37 @@ export function buildArchitecture():THREE.Group {
   // Hamburg is visible through a two-height bronze curtain wall and closed glass entrance.
   const entryGlass=new THREE.MeshStandardMaterial({color:'#c2d5d9',roughness:.15,metalness:.14,
     transparent:true,opacity:.065,side:THREE.DoubleSide,depthWrite:false});
-  plane(17,4.00,18.305,22,8,entryGlass,Math.PI);
-  box(17,.067,18.31,22,.134,.15,stone);
-  for(let i=0;i<=8;i++)box(6+i*2.75,4,18.30,.084,8,.16,bronze);
-  for(const y of [3.51,6.27,7.97])box(17,y,18.30,22,.068,.17,bronze);
+  // Keep the glazed entrance between the boutiques. Stop the glass and
+  // mullions at each lintel rather than hiding them inside a doorway.
+  plane(17,6.246,18.305,22,3.49,entryGlass,Math.PI);
+  plane(17,2.25,18.305,3.01,4.50,entryGlass,Math.PI);
+  box(17,.067,18.31,3.01,.134,.15,stone);
+  for(let i=0;i<=8;i++)box(6+i*2.75,6.243,18.30,.084,3.486,.16,bronze);
+  for(const y of [4.51,6.27,7.97])box(17,y,18.30,22,.068,.179,bronze);
+  for(const [area,x] of Object.entries(southShops)){
+    const workshop=area==='tools';
+    const jamb=workshop?steel:champagne;
+    const field=finish(workshop?'#233537':'#793a42',.51,.19);
+    const liner=new THREE.MeshBasicMaterial({color:workshop?'#ffbf6d':'#fff0c1',toneMapped:false});
+    const half=entranceHalfWidth;
+    const lintel=3.64;
+    const extent=4.75;
+    for(const s of [-1,1]){
+      const bay=x+s*(half+extent)/2;
+      box(x+s*(half+.08),1.82,southWall,.16,lintel,.315,jamb);
+      box(x+s*(half+.08),1.82,southWall-.164,.044,lintel,.012,liner);
+      box(x+s*4.49,1.82,southWall,.52,lintel,.30,field);
+      box(bay,.18,southWall,extent-half-.018,.36,.276,jamb);
+      plane(x+s*3.27,2.0,southWall,1.92,3.28,entryGlass,Math.PI);
+      for(const h of [.367,3.606])box(x+s*3.27,h,southWall,1.923,.045,.112,jamb);
+      for(let j=0;j<6;j++)box(x+s*(4.285+j*.076),2.01,18.14,.026,3.26,.029,jamb);
+    }
+    box(x,.008,southWall,half*2-.005,.016,.318,jamb);
+    box(x,4.068,southWall,extent*2,.856,.31,field);
+    for(const y of [3.667,4.435])box(x,y,southWall-.166,extent*2,.022,.021,liner);
+    plane(x,4.046,southWall-.179,3.52,.645,departmentSign(workshop?'Werkzeug':'Parfümerie','#fff6df'),Math.PI);
+    plane(x,4.05,southWall+.169,2.07,.52,departmentSign('Atrium','#fff6df'));
+  }
   for(const x of [15.65,17,18.35])box(x,1.635,18.235,.046,3.24,.099,bronze);
   box(17,3.28,18.22,2.78,.11,.15,bronze);
   for(const x of [16.82,17.18]){
@@ -332,8 +361,8 @@ export function buildArchitecture():THREE.Group {
     assetChanged(group);
   },undefined,()=>assetChanged(group));
   plane(17,-.135,21.73,30,7.0,pale,0,-half);
-  beam(v(1,1.03,23.12),v(33,1.03,23.12),.040,.04,bronze,true);
-  for(let x=1;x<33;x+=2.8)box(x,.45,23.12,.032,1.16,.031,bronze);
+  beam(v(15.43,1.03,23.12),v(18.57,1.03,23.12),.040,.04,bronze,true);
+  for(const x of [15.7,18.3])box(x,.45,23.12,.032,1.16,.031,bronze);
 
   for(const [geometry,materials] of batches)for(const [mat,matrices] of materials){
     const inst=new THREE.InstancedMesh(geometry,mat,matrices.length);

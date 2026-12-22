@@ -19,8 +19,14 @@ import { recommendationsFor } from '../data/recommendations';
 
 const areas = {
   atrium: {title:'Atrium', symbol:'Store', heading:'OTTO World',
-    intro:'Schlendere durch fünf Abteilungen und entdecke Produkte aus dem OTTO-Sortiment in 3D.',
-    image:'/images/otto-world.webp',alt:'OTTO Store mit Glasdach, Wohnbereich, Technik und Kücheninseln',shelf:'im Atrium'},
+    intro:'Entdecke den Weihnachtsbaum und finde Geschenke in sieben Abteilungen.',
+    image:'/images/christmas-atrium.jpg',alt:'Weihnachtsbaum mit goldenen Lichterketten und Geschenken unter dem Glasdach von OTTO World',shelf:'im Atrium'},
+  tools: {title:'Werkzeug',symbol:'Hammer',heading:'Werkzeugladen',
+    intro:'Vergleiche Akkuschrauber, Stichsäge und Schleifer an der Werkbank.',
+    image:'/images/tools.jpg',alt:'Werkbänke und Werkzeugwand in der Werkzeugabteilung',shelf:'im Werkzeugladen'},
+  perfume: {title:'Parfümerie',symbol:'SprayCan',heading:'Parfümerie',
+    intro:'Erkunde die Flakons von Lancôme, Givenchy, Davidoff und Montblanc und entdecke ihre Duftnoten.',
+    image:'/images/perfume.jpg',alt:'Duftflakons auf beleuchteten Theken in der Parfümerie',shelf:'in der Parfümerie'},
   loft: { title: 'Wohnloft', symbol: 'Sofa', heading: 'Wohnloft',
     intro: 'Erkunde das Hamburger Wohnloft und shoppe deine Lieblingsstücke direkt im Raum.',
     image: '/images/otto-loft.webp', alt: 'Rotes Modulsofa und Travertintisch im Loft mit Blick auf die Elbphilharmonie', shelf: 'im Wohnloft' },
@@ -127,7 +133,11 @@ function displayGuide(dest:World|'floor'|undefined,metres:number){
   if(text!==label.textContent) label.textContent=text;
 }
 const previewPins:Partial<Record<World,Record<string,number[]>>>={
-  atrium:{'otto-sofa':[56.2,63.4],'kitchen-artisan-red':[77,61],'kitchen-dedica':[88.1,62],'headphones':[6.7,64]},
+  // Preview pins refer to the product centres in the matching room photograph.
+  atrium:{headphones:[27.2,69.1],speaker:[31.1,71.1],console:[35.8,69.8],'otto-sofa':[49,69],
+    'kitchen-artisan-red':[73.3,70.2],'kitchen-dedica':[82.4,71.1],'kitchen-kettle':[91.7,69.4]},
+  tools:{'tool-saw':[19.6,56.6],'tool-measure':[31.3,54.2],'tool-sander':[68.7,54.1],'tool-drill':[80.4,57.4]},
+  perfume:{'perfume-rose':[19.6,56.4],'perfume-fresh':[31.3,53.8],'perfume-night':[68.7,54.1],'perfume-amber':[80.4,56.2]},
   kitchen:{'kitchen-artisan':[46,55],'kitchen-dedica':[59.8,58],'kitchen-kettle':[73,61],'kitchen-toaster':[88,65]}
 };
 function areaItems(zone:World) {
@@ -250,6 +260,9 @@ async function startTour(start:World=landing, entranceOverride?:'lift'|'gate'|'r
         if(tour.dataset.view==='rex')return;
         storeMap.rex(x,z,visible);
         if(showExhibit.checked!==visible)showExhibit.checked=visible;
+      },
+      onResolution(ultra){
+        tour.querySelector<HTMLButtonElement>('[data-ultra]')!.setAttribute('aria-pressed',String(ultra));
       },
       onReady(){
         if(generation!==viewGeneration || !tour.open)return;
@@ -462,13 +475,21 @@ for(const dialog of [detail,list,chooser])dialog.addEventListener('click',event=
 const directRex=location.hash==='#t-rex';
 const directLift=location.hash==='#enbergs-arbeitsbuehne';
 const directEntrance=location.hash==='#autohaus-eingang';
-const shortcut: Record<string,Exclude<World,'atrium'>>={'#autohaus':'dealership','#elektronikmarkt':'electronics','#kaffeebar':'coffee','#kueche':'kitchen','#wohnloft':'loft'};
+const shortcut: Record<string,Exclude<World,'atrium'>>={'#werkzeugladen':'tools','#werkzeug':'tools','#parfuemerie':'perfume','#parfumerie':'perfume','#autohaus':'dealership','#elektronikmarkt':'electronics','#kaffeebar':'coffee','#kueche':'kitchen','#wohnloft':'loft'};
 showLanding(directLift||directEntrance?'dealership':shortcut[location.hash]??'atrium');
 if(location.hash==='#sortiment')shop.openCatalog();
 if(shortcut[location.hash])shop.setDepartment(shortcut[location.hash]);
-if(directRex||directLift||directEntrance||location.hash==='#rundgang')void startTour(landing,directRex?'rex':directLift?'lift':directEntrance?'gate':undefined);
+const roomTour=()=>shortcut[location.hash.replace('#rundgang/','#')];
+if(location.hash.startsWith('#rundgang/') && roomTour())void startTour(roomTour());
+else if(directRex||directLift||directEntrance||location.hash==='#rundgang')void startTour(landing,directRex?'rex':directLift?'lift':directEntrance?'gate':undefined);
 if (location.hash === '#warenkorb') root.querySelector<HTMLButtonElement>('.header-cart')?.click();
 window.addEventListener('hashchange',()=>{
+  if(location.hash.startsWith('#rundgang/') && roomTour())void startTour(roomTour());
+  if(shortcut[location.hash]){
+    if(tour.open)tour.close();
+    showLanding(shortcut[location.hash]);
+    shop.setDepartment(shortcut[location.hash]);
+  }
   if(location.hash==='#rundgang' && !tour.open)void startTour('atrium');
   if(location.hash==='#t-rex')tour.open?setMode('rex'):void startTour('atrium','rex');
   if(location.hash==='#sortiment')shop.openCatalog();

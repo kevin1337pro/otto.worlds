@@ -234,8 +234,8 @@ export function buildCoffeeRoom(m: Materials, moka: THREE.Group): RoomScene {
   box(.09,4.12,1.05,teal,5,2.06,3.775);
   box(.09,.77,3,teal,5,3.735,1.75);
   box(1,.05,3,m.stone,5.5,-.025,1.75);
-  box(1,.08,3,teal,5.5,3.39,1.75);
-  for(const z of [.21,3.29])box(1.05,3.35,.08,m.walnut,5.51,1.675,z);
+  box(.816,.08,3,teal,5.408,3.39,1.75);
+  for(const z of [.21,3.29])box(.846,3.349,.081,m.walnut,5.39,1.6745,z);
   shopLabel(group,'Zur Galerie','OTTO World',4.93,3.7,1.75,1.75,-Math.PI/2);
   const ceiling = mesh(new THREE.PlaneGeometry(10, 8.6), m.plaster, 0, 4.12, 0);
   ceiling.rotation.x = Math.PI / 2; ceiling.castShadow = false;

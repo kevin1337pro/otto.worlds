@@ -1,9 +1,12 @@
 import type { StoreZone } from '../showroom/store-walk';
 import './store-map.css';
+import { southShops,treeSite } from '../showroom/store-plan';
 
 // Plan coordinates use the walk's x/z axes in metres, with north at the top.
 const rooms: { zone: StoreZone; label: string; floor: string; text: [number, number] }[] = [
   { zone: 'atrium', label: 'Atrium', floor: 'M6 -4.7H19.25V18.3H6Z', text: [12.5, 14.6] },
+  { zone: 'tools', label: 'Werkzeug', floor: 'M6.09 18.3h9.3v8.15h-9.3Z', text: [southShops.tools,22.94] },
+  { zone: 'perfume', label: 'Parfümerie', floor: 'M18.61 18.3h9.3v8.15h-9.3Z', text: [southShops.perfume,22.94] },
   { zone: 'loft', label: 'Wohnen', floor: 'M10.5 -14.72H23.5V-4.7H10.5Z', text: [17, -7.6] },
   { zone: 'kitchen', label: 'Küche', floor: 'M19.25 -4.7H28V18.3H19.25Z', text: [23.45, 14.6] },
   { zone: 'coffee', label: 'Kaffeebar', floor: 'M-5 -4.25H5V.25H6V3.25H5V4.3H-5Z', text: [0, 1.95] },
@@ -11,7 +14,8 @@ const rooms: { zone: StoreZone; label: string; floor: string; text: [number, num
   { zone: 'dealership', label: 'Autohaus', floor: 'M-27 6.3H-6V26.3H-27Z', text: [-16.5, 11] },
 ];
 
-const walls = 'M6 .25V-4.7H12.4 M21.6 -4.7H28V18.3H6V11.8 M6 8.2V3.25 '
+const walls = 'M6 .25V-4.7H12.4 M21.6 -4.7H28V18.3H25.41 M21.11 18.3H12.89 M8.59 18.3H6V11.8 M6 8.2V3.25 '
+  + 'M6.09 18.3v8.15h9.3V18.3 M18.61 18.3v8.15h9.3V18.3 '
   + 'M12.4 -4.7H10.5V-14.72H23.5V-4.7H21.6 M6 .25H5V-4.25H-5V4.3 M5 4.3V3.25H6 '
   + 'M-6 15.7V4.3H-1.15 M1.15 4.3H6 M-6 18V18.3H6 M-6 6.3H-27V26.3H-6V18';
 
@@ -20,7 +24,7 @@ const fixtures = `
   <rect x="8.33" y="2.1" width="6.85" height="4.5" rx=".4" class="sm-rug"/>
   <path d="M10.08 2.53h3.13v1.08h-3.13zM10.89 4.43h1.72v.84h-1.72zM13.45 4.62h1.1v1h-1.1z"/>
   <rect x="13.17" y="8.1" width="1.98" height="4.23" rx=".32"/><rect x="18.7" y="9.715" width="4.79" height="1.53" rx=".32"/>
-  <rect x="19.825" y="2.545" width="5.27" height="1.53" rx=".32"/><rect x="19.98" y="5.5" width="4.87" height="1.02" rx=".14"/>
+  <rect x="19.825" y="1.335" width="5.27" height="1.53" rx=".32"/><rect x="21.23" y="5.5" width="3.62" height="1.02" rx=".14"/>
   <path d="M26.6 -1.87h1.18v17.35H26.6zM15.65 17.45h2.7v.68h-2.7z"/>
   <path d="M15.59 -12.9h3.08v1.08h-3.08zM16.31 -10.67h1.48v.79h-1.48zM-4.26 -4h8.52v1h-8.52zM-1.96 -1.17h3.33V.19h-3.33z"/>
   <path d="M-4.2 7.7h1.3v7.8h-1.3zM-.65 7.7h1.3v7.8h-1.3zM2.9 7.7h1.3v7.8h-1.3z"/>
@@ -44,6 +48,10 @@ export function mountStoreMap(host: HTMLElement, walk: (zone: StoreZone) => void
         <g class="sm-fixtures" aria-hidden="true">${fixtures}</g>
         <path class="sm-walls" d="${walls}" aria-hidden="true"/>
         <g class="sm-labels" aria-hidden="true">${rooms.map(r => `<text x="${r.text[0]}" y="${r.text[1]}">${r.label}</text>`).join('')}</g>
+        <g transform="translate(${treeSite.x} ${treeSite.z})" pointer-events="none" aria-hidden="true">
+          <circle r="1.96" fill="#efe4bf"/><path d="M0 -1.72 -.95 0H-.59L-1.42 1.1H1.42L.59 0H.95Z" fill="#265442"/>
+          <circle r=".33" cy="-1.44" fill="#d89d39"/>
+        </g>
         <g class="sm-rex" aria-hidden="true" visibility="hidden">
           <circle r="1.34" fill="#704118" stroke="#fff" stroke-width=".28"/>
           <path fill="#fff3cd" d="M-.72-.64 -.19-.24 0-.98 .2-.24 .72-.64 .29.49 0 .76 -.29.49Z"/>

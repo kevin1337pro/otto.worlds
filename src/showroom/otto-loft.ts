@@ -89,15 +89,16 @@ export function buildOttoLoft():RoomScene {
     const o=plane(width,depth,shadowMat,x,y,z,a,-Math.PI/2);o.renderOrder=2;
   }
   const horizontally=-Math.PI/2;
-  plane(13.04,10.05,surfaces.floor,0,.001,0,0,horizontally);
+  plane(13.04,10.04,surfaces.floor,0,.001,0,0,horizontally);
+  box(0,.006,5.02,9.188,.012,.082,bronze);
   plane(13.04,10.05,surfaces.wall,0,4.65,0,0,Math.PI/2);
   plane(10.03,4.65,surfaces.wall,-6.50,2.325,0,Math.PI/2);
   for(const sign of [-1,1]){
-    plane(1.91,4.65,surfaces.wall,sign*5.55,2.325,5.02,Math.PI);
-    box(sign*5.55,.062,4.99,1.9,.125,.045,neutral);
-    box(sign*4.64,2.27,5,.078,4.55,.14,bronze);
+    plane(1.91,4.65,surfaces.wall,sign*5.55,2.325,4.827,Math.PI);
+    box(sign*5.55,.062,4.8,1.9,.125,.045,neutral);
+    box(sign*4.652,2.27,4.864,.104,4.54,.114,bronze);
   }
-  box(0,4.6,5.02,9.25,.1,.11,neutral);
+  box(0,4.6,4.855,9.25,.1,.108,neutral);
   box(-6.47,.062,0,.045,.125,10,neutral);
 
   // The cut-out arch reveals a separate, recessed back wall and a warm indirect light line.
