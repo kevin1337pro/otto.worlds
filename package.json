@@ -1,0 +1,33 @@
+{
+  "name": "otto.worlds",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "npm run db:local",
+    "dev": "vite",
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "prepreview": "npm run db:local",
+    "preview": "vite preview",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "db:local": "wrangler d1 migrations apply DB --local --config scripts/wrangler.local.json",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "lucide": "^0.468.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/three": "^0.180.0",
+    "drizzle-kit": "0.31.10",
+    "drizzle-orm": "0.45.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.3.6",
+    "wrangler": "4.165.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

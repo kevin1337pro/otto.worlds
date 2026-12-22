@@ -1,0 +1,225 @@
+{
+  "method": "Symmetry-constrained, sparse multi-view photogrammetry from manually matched landmarks in the nine original photographs, with joint robust nonlinear least-squares refinement of perspective camera poses and landmark coordinates. Contours between points, materials and occluded surfaces are modelled.",
+  "unit": "metres",
+  "axes": "+X forward, +Y up, Z bilaterally symmetric; Y=0 at wheel contact.",
+  "controls": {
+    "wheelbaseM": 1.1,
+    "referenceMachineHeightM": 1.98,
+    "heightUse": "Soft prior on the roof edge, slightly below the overall height.",
+    "source": "https://campaign.avanttecno.com/wp-content/uploads/2024/03/de-avant-tecno-deutschland-gmbh-katalog-2024.pdf",
+    "pagePrinted": 9
+  },
+  "imageSizePx": [1152, 2048],
+  "principalPointPx": [576, 1024],
+  "commonFocalLengthPx": 1579.076,
+  "inspection": "Image numbering follows the nine images in the attachment as displayed, starting at 1. A held-out decoration or contour can deviate substantially. Residuals describe the in-sample image fit, not a metric error bound for the surface.",
+  "landmarkLabels": {
+    "F": "frontHub",
+    "R": "rearHub",
+    "RT": "roofRear",
+    "FT": "roofFront",
+    "NT": "grappleTip",
+    "NC": "grappleShoulder",
+    "HT": "hitchBall"
+  },
+  "landmarkConvention": "The first two characters, or the leading single letter, identify a landmark. A suffix + or - selects the side of the chassis, g projects the corresponding wheel point down to ground level. Each family stores [x, y, positive z].",
+  "geometryM": {
+    "F": [0.55, 0.2898666, 0.4578025],
+    "R": [-0.55, 0.2898666, 0.4578025],
+    "RT": [-0.9331956, 1.9401061, 0.3610531],
+    "FT": [-0.0582049, 1.9406765, 0.2934861],
+    "NT": [1.74201, 1.1543274, 0.3871219],
+    "NC": [1.9217332, 1.4332947, 0.3971662],
+    "HT": [-1.3874453, 0.3848238, 0]
+  },
+  "cameraConvention": "P is a row-major 3×4 world-to-pixel projective camera matrix. For a homogeneous world point [x,y,z,1], multiply q=P*[x,y,z,1]. Image coordinates are [q[0]/q[2], q[1]/q[2]] from the upper left.",
+  "observationsConvention": "Each image row gives [horizontal px, vertical px, used in final fit]. Ten poorly resolved observations were omitted after the initial robust fit. The reported RMS and median use all 71 retained observations, including remaining large residuals.",
+  "frames": [
+    {
+      "frame": 1,
+      "view": "front",
+      "P": [
+        [-460.555101, -69.2092005, -1615.0402788, 2567.3271942],
+        [-918.3422513, -1642.4427752, -32.9432281, 7079.3145419],
+        [-0.9953951, -0.0655006, -0.0699874, 4.9362874]
+      ],
+      "observations": {
+        "F+g": [363, 1506, true],
+        "F-g": [688, 1488, true],
+        "NT+": [345, 1159, true],
+        "NT-": [739, 1150, true],
+        "NC+": [323, 1005, true],
+        "NC-": [747, 1002, true]
+      }
+    },
+    {
+      "frame": 2,
+      "view": "front-left",
+      "P": [
+        [-1057.4529574, -32.9766223, -1306.1247267, 2739.482603],
+        [-743.7366306, -1717.9358987, 193.9280511, 6692.3116184],
+        [-0.9347109, -0.1553186, 0.3196744, 4.7546877]
+      ],
+      "observations": {
+        "F-": [680, 1406, true],
+        "F-g": [658, 1526, true],
+        "R-": [781, 1286, true],
+        "R-g": [770, 1360, true],
+        "RT-": [736, 785, true],
+        "FT-": [600, 806, false],
+        "NT-": [377, 1178, false],
+        "NT+": [113, 1127, true],
+        "NC-": [454, 1049, true],
+        "NC+": [103, 993, false]
+      }
+    },
+    {
+      "frame": 3,
+      "view": "front-left-three-quarter",
+      "P": [
+        [-1467.5012467, -102.2829136, -813.1631529, 3462.3273973],
+        [-578.9333976, -1709.1735293, 534.4323947, 7144.3993527],
+        [-0.7441233, -0.1430266, 0.6525518, 5.1940111]
+      ],
+      "observations": {
+        "F-": [676, 1362, true],
+        "F-g": [674, 1466, true],
+        "R-": [886, 1283, true],
+        "R-g": [872, 1373, true],
+        "RT-": [900, 767, true],
+        "FT-": [675, 783, false],
+        "NT-": [317, 1137, true],
+        "NT+": [98, 1053, false],
+        "NC-": [247, 1034, true],
+        "NC+": [47, 983, true]
+      }
+    },
+    {
+      "frame": 4,
+      "view": "left",
+      "P": [
+        [-1479.9706908, -112.7323065, 788.8182287, 3994.7070835],
+        [185.0729486, -1665.3591847, 856.9613796, 8042.053134],
+        [0.1430393, -0.0918974, 0.9854413, 5.7074076]
+      ],
+      "observations": {
+        "F-": [531, 1374, true],
+        "F-g": [529, 1464, true],
+        "R-": [848, 1373, true],
+        "R-g": [847, 1463, true],
+        "RT-": [964, 855, true],
+        "FT-": [701, 867, true],
+        "NT-": [194, 1128, true],
+        "NC-": [120, 1025, true],
+        "HT": [1099, 1289, true]
+      }
+    },
+    {
+      "frame": 5,
+      "view": "rear-left-three-quarter",
+      "P": [
+        [-508.4195148, -127.4205671, 1597.0377618, 2447.9850258],
+        [760.8358064, -1653.2199353, 479.6339624, 6136.7586313],
+        [0.7913058, -0.0793407, 0.6062509, 4.0786937]
+      ],
+      "observations": {
+        "F-": [317, 1392, true],
+        "F-g": [324, 1497, true],
+        "R-": [598, 1507, true],
+        "R-g": [597, 1629, true],
+        "RT-": [705, 693, true],
+        "RT+": [1036, 717, false],
+        "FT-": [474, 736, true],
+        "NT-": [161, 1048, true],
+        "NC-": [128, 960, true],
+        "HT": [1003, 1610, false]
+      }
+    },
+    {
+      "frame": 6,
+      "view": "rear",
+      "P": [
+        [680.5517744, 86.0303122, 1534.5045078, 2233.7934992],
+        [934.3252738, -1632.576594, 61.5301882, 5972.950811],
+        [0.9962323, -0.0594639, -0.0631291, 3.8351052]
+      ],
+      "observations": {
+        "RT-": [437, 686, true],
+        "RT+": [851, 687, true],
+        "FT-": [508, 756, true],
+        "FT+": [771, 756, true],
+        "HT": [539, 1667, true],
+        "R-g": [301, 1690, false],
+        "R+g": [787, 1682, true]
+      }
+    },
+    {
+      "frame": 7,
+      "view": "rear-right-three-quarter",
+      "P": [
+        [1420.3344562, 132.7608629, 888.9772788, 2183.0725137],
+        [711.2762635, -1729.1755173, -214.695421, 6139.628816],
+        [0.7886646, -0.1954028, -0.5829459, 4.0664062]
+      ],
+      "observations": {
+        "R+": [537, 1539, true],
+        "R+g": [533, 1681, true],
+        "F+": [901, 1354, false],
+        "F+g": [891, 1447, false],
+        "RT+": [555, 725, true],
+        "RT-": [243, 719, true],
+        "FT+": [754, 769, true],
+        "NT+": [1047, 1049, true],
+        "NC+": [1074, 980, true],
+        "HT": [94, 1552, true]
+      }
+    },
+    {
+      "frame": 8,
+      "view": "right",
+      "P": [
+        [1637.0558653, 132.3160786, -357.4864554, 2376.8996575],
+        [161.7539234, -1270.1812748, -1379.3227375, 7566.4930963],
+        [0.1218434, 0.2518829, -0.9600569, 4.8322343]
+      ],
+      "observations": {
+        "F+": [700, 1471, true],
+        "F+g": [703, 1571, true],
+        "R+": [305, 1474, true],
+        "R+g": [302, 1574, true],
+        "RT+": [191, 914, true],
+        "FT+": [486, 943, true],
+        "NT+": [1044, 1185, true],
+        "NC+": [1111, 1091, true]
+      }
+    },
+    {
+      "frame": 9,
+      "view": "front-right-three-quarter",
+      "P": [
+        [1049.4545922, 30.5971763, -1312.6175712, 2461.5911918],
+        [-300.2055791, -1708.8587309, -729.2012513, 7757.2887901],
+        [-0.5081052, -0.1478971, -0.8485019, 5.4878228]
+      ],
+      "observations": {
+        "F+": [506, 1415, true],
+        "F+g": [512, 1516, true],
+        "R+": [244, 1315, true],
+        "R+g": [239, 1397, true],
+        "RT+": [182, 830, true],
+        "FT+": [434, 868, true],
+        "RT-": [328, 845, true],
+        "NT+": [940, 1190, true],
+        "NT-": [1055, 1147, true],
+        "NC+": [1004, 1124, true],
+        "NC-": [1090, 1089, true]
+      }
+    }
+  ],
+  "residuals": {
+    "observations": 81,
+    "accepted": 71,
+    "medianPx": 10.21,
+    "rmsPx": 15.48
+  }
+}
